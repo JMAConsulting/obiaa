@@ -87,6 +87,11 @@ class CRM_CiviMobileAPI_Utils_VersionController {
       'User-Agent: Awesome-Octocat-App',
     ]);
     $response = json_decode(curl_exec($ch), TRUE);
+    curl_close($ch);
+
+    if (empty($response) || !is_array($response) || !isset($response[0]['tag_name'])) {
+      return '';
+    }
 
     return (string) $response[0]['tag_name'];
   }

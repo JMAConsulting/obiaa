@@ -6,7 +6,7 @@
 class CRM_CiviMobileAPI_Utils_File {
 
   public static function getUploadDirPath() {
-    return Civi::paths()->getPath(Civi::settings()->get('customFileUploadDir'));
+    return CRM_Utils_File::addTrailingSlash(Civi::paths()->getPath(Civi::settings()->get('customFileUploadDir')));
   }
 
   /**
@@ -81,7 +81,9 @@ class CRM_CiviMobileAPI_Utils_File {
       }
     }
 
-    if ($currentCMS == CRM_CiviMobileAPI_Utils_CmsUser::CMS_JOOMLA) {
+    if ($currentCMS == CRM_CiviMobileAPI_Utils_CmsUser::CMS_STANDALONE) {
+      $url = CRM_Utils_System::url('civicrm/civimobile/file', ['photo' => $filename], TRUE, NULL, FALSE);
+    } elseif ($currentCMS == CRM_CiviMobileAPI_Utils_CmsUser::CMS_JOOMLA) {
       $url = preg_replace('/administrator\//', 'index.php', $url);
     } elseif ($currentCMS == CRM_CiviMobileAPI_Utils_CmsUser::CMS_WORDPRESS ) {
       $url = str_replace("wp-admin/admin.php", "index.php", $url);

@@ -9,7 +9,16 @@ class CRM_CiviMobileAPI_Page_File extends CRM_Core_Page {
    * Open file by URL
    */
   public function run() {
-    $filename  = $_GET['photo'];
+    $filename  = $_GET['photo'] ?? '';
+    if (!CRM_Utils_File::isValidFileName($filename)) {
+      return;
+    }
+
+    $fileExtension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    if (!in_array($fileExtension, ['png', 'jpg', 'jpeg', 'gif'])) {
+      return;
+    }
+
     $uploadDirPath = CRM_CiviMobileAPI_Utils_File::getUploadDirPath();
     $file = $uploadDirPath . $filename;
 
@@ -21,8 +30,7 @@ class CRM_CiviMobileAPI_Page_File extends CRM_Core_Page {
       return;
     }
 
-    $fileExtension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-    $mimeType = 'image/' . ($fileExtension == 'png' ? 'png' : $fileExtension);
+    $mimeType = 'image/' . ($fileExtension == 'jpg' ? 'jpeg' : $fileExtension);
     $ttl = 43200;
 
     CRM_Utils_System::setHttpHeader('Expires', gmdate('D, d M Y H:i:s \G\M\T', CRM_Utils_Time::time() + $ttl));

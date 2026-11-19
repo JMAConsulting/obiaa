@@ -159,8 +159,7 @@ class Check extends AutoSubscriber {
     if (empty($extensions['count']) || ($extensions['values'][$extensions['id']]['status'] !== 'installed')) {
       $message = new \CRM_Utils_Check_Message(
         __FUNCTION__ . 'stripe_recommended',
-        E::ts('If you are using Stripe to accept payments on public forms (eg. contribution/event registration forms) it is required that you install the <strong><a href="https://lab.civicrm.org/extensions/firewall">firewall</a></strong> extension.
-        Some sites have become targets for spammers who use the payment endpoint to try and test credit cards by submitting invalid payments to your Stripe account.'),
+        E::ts('If you are using Stripe to accept payments on public forms (eg. contribution/event registration forms) it is required that you install the <strong><a href="https://lab.civicrm.org/extensions/firewall">firewall</a></strong> extension. Some sites have become targets for spammers who use the payment endpoint to try and test credit cards by submitting invalid payments to your Stripe account.'),
         E::ts('Required Extension: firewall'),
         \Psr\Log\LogLevel::ERROR,
         'fa-lightbulb-o'
@@ -244,6 +243,7 @@ class Check extends AutoSubscriber {
       ->addSelect('contribution_id')
       ->addWhere('status', '=', 'succeeded')
       ->addWhere('contribution_id', 'IS NOT EMPTY')
+      ->addWhere('payment_processor_id.is_test', '=', FALSE)
       // Give the normal completion paths (browser return, webhook) time to
       // catch up before flagging this as a problem.
       ->addWhere('created_date', '<', '-30 minutes')
@@ -274,7 +274,7 @@ class Check extends AutoSubscriber {
           [1 => count($orphanedContributionIDs), 2 => implode(', ', $orphanedContributionIDs)]
         ),
         E::ts('Stripe - Payment succeeded but not recorded'),
-        \Psr\Log\LogLevel::CRITICAL,
+        \Psr\Log\LogLevel::WARNING,
         'fa-exclamation-triangle'
       );
       $this->messages[] = $message;
@@ -308,6 +308,7 @@ class Check extends AutoSubscriber {
       ->addWhere('status', 'IN', ['succeeded', 'complete'])
       ->addWhere('contribution_id', 'IS NOT EMPTY')
       ->addWhere('stripe_intent_id', 'IS NOT EMPTY')
+      ->addWhere('payment_processor_id.is_test', '=', FALSE)
       ->addGroupBy('contribution_id')
       ->addHaving('intent_count', '>', 1)
       ->execute();
@@ -362,7 +363,7 @@ class Check extends AutoSubscriber {
           [1 => count($flaggedContributionIDs), 2 => implode(', ', $contributionLinks)]
         ),
         E::ts('Stripe - Possible duplicate payment'),
-        \Psr\Log\LogLevel::CRITICAL,
+        \Psr\Log\LogLevel::WARNING,
         'fa-exclamation-triangle'
       );
       $this->messages[] = $message;
