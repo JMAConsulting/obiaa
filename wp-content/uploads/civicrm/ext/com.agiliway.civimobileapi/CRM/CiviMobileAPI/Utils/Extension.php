@@ -114,7 +114,7 @@ class CRM_CiviMobileAPI_Utils_Extension {
    * @return bool
    */
   public static function hasExtensionRightFolderName() {
-    return file_exists(E::path('civimobileapi.php'));
+    return basename(E::path()) === E::LONG_NAME;
   }
 
   /**

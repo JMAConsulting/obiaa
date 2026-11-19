@@ -48,7 +48,7 @@ function civicrm_api3_civi_mobile_case_create($params) {
     $params['reset_date_time'] = $params['start_date'];
 
     $form->_caseId = $params['case_id'] = $caseObj->id;
-    $form->case_type = $params['case_type'] = CRM_Core_DAO::getFieldValue('CRM_Case_DAO_CaseType', $params['case_type_id'], 'name', 'id');;
+    $form->case_type = $params['case_type'] = CRM_Core_DAO::getFieldValue('CRM_Case_DAO_CaseType', $params['case_type_id'], 'name', 'id');
     $form->_allowMultiClient = true;
 
     CRM_CiviMobileAPI_Utils_CreateCase::runCreateCase($form, $params);
@@ -60,6 +60,11 @@ function civicrm_api3_civi_mobile_case_create($params) {
     if ($params['reassign_contact_id']) {
       $reassign_id = CRM_Case_BAO_Case::mergeCases($params['reassign_contact_id'], $params['id'], $params['contact_id'], NULL, TRUE);
     }
+    $previousCaseTypeId = (int) CRM_Core_DAO::getFieldValue('CRM_Case_DAO_Case', $caseId, 'case_type_id');
+    $previousStartDate = CRM_Core_DAO::getFieldValue('CRM_Case_DAO_Case', $caseId, 'start_date');
+    $startTimestamp = strtotime($params['start_date'] ?? '');
+    $newStartDate = $startTimestamp ? date('Y-m-d', $startTimestamp) : $previousStartDate;
+
     civicrm_api3('Case', 'create', [
       'contact_id' => $params['contact_id'],
       'id' => $params['id'],
@@ -67,20 +72,14 @@ function civicrm_api3_civi_mobile_case_create($params) {
       'case_type_id' => $params['case_type_id'],
       'status_id' => $params['status_id'],
       'details' => $params['details'],
+      'start_date' => $newStartDate,
     ]);
 
-    if (!empty($params['case_type_id'])) {
-      $contactId = CRM_Case_BAO_Case::getCaseClients($caseId)[0];
+    $caseTypeChanged = !empty($params['case_type_id']) && (int) $params['case_type_id'] !== $previousCaseTypeId;
+    if ($caseTypeChanged || $newStartDate !== $previousStartDate) {
       unset($params['status_id']);
 
-      $activities = CRM_Case_BAO_Case::getCaseActivity($caseId, $params, $contactId);
-
-      $activitiesId = [];
-      $activity = [];
-      foreach ($activities['data'] as $activity) {
-        $activitiesId[$activity['DT_RowId']] = $activity['status_id'];
-        $activity[] = $activity['value'];
-      }
+      $activity = new CRM_Activity_BAO_Activity();
 
       $form = new CRM_Core_Form();
       $form->_caseId[0] = $caseId;

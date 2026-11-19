@@ -469,4 +469,26 @@ class CRM_Stripe_Upgrader extends CRM_Extension_Upgrader_Base {
     return TRUE;
   }
 
+  public function upgrade_6905() {
+    $this->ctx->log->info('Add foreign key from civicrm_stripe_paymentintent.contribution_id to civicrm_contribution');
+    // Rows pointing at deleted Contributions would block the constraint.
+    // Set-based on purpose: a per-row API4 update for every orphan gains nothing.
+    CRM_Core_DAO::executeQuery('UPDATE civicrm_stripe_paymentintent pi
+      LEFT JOIN civicrm_contribution c ON c.id = pi.contribution_id
+      SET pi.contribution_id = NULL
+      WHERE pi.contribution_id IS NOT NULL AND c.id IS NULL');
+    E::schema()->alterSchemaField('StripePaymentintent', 'contribution_id', [
+      'title' => E::ts('Contribution ID'),
+      'sql_type' => 'int unsigned',
+      'input_type' => 'EntityRef',
+      'description' => E::ts('FK ID from civicrm_contribution'),
+      'entity_reference' => [
+        'entity' => 'Contribution',
+        'key' => 'id',
+        'on_delete' => 'SET NULL',
+      ],
+    ]);
+    return TRUE;
+  }
+
 }

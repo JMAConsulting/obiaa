@@ -8,6 +8,13 @@
 class CRM_Civirules_BAO_CiviRulesCondition extends CRM_Civirules_DAO_Condition {
 
   /**
+   * Cache for CiviRule Condition ID - class name mapping
+   *
+   * @var array
+   */
+  protected static $conditionClassNames = [];
+
+  /**
    * Function to get values
    *
    * @return array $result found rows with data
@@ -89,7 +96,7 @@ class CRM_Civirules_BAO_CiviRulesCondition extends CRM_Civirules_DAO_Condition {
     }
     $condition = new CRM_Civirules_BAO_Condition();
     $condition->id = $conditionId;
-    $condition->find(true);
+    $condition->find(TRUE);
     self::writeRecord(['id' => $condition->id, 'is_active' => 0]);
   }
 
@@ -107,7 +114,7 @@ class CRM_Civirules_BAO_CiviRulesCondition extends CRM_Civirules_DAO_Condition {
     }
     $condition = new CRM_Civirules_BAO_Condition();
     $condition->id = $conditionId;
-    $condition->find(true);
+    $condition->find(TRUE);
     self::writeRecord(['id' => $condition->id, 'is_active' => 1]);
   }
 
@@ -125,7 +132,7 @@ class CRM_Civirules_BAO_CiviRulesCondition extends CRM_Civirules_DAO_Condition {
     }
     $condition = new CRM_Civirules_BAO_Condition();
     $condition->id = $conditionId;
-    $condition->find(true);
+    $condition->find(TRUE);
     return $condition->label;
   }
 
@@ -138,22 +145,28 @@ class CRM_Civirules_BAO_CiviRulesCondition extends CRM_Civirules_DAO_Condition {
    * @return CRM_Civirules_Condition|FALSE
    * @throws Exception if abort is set to true and class does not exist or is not valid
    */
-  public static function getConditionObjectById(int $conditionID, bool $abort=TRUE) {
-    $condition = new CRM_Civirules_BAO_Condition();
-    $condition->id = $conditionID;
-    if (!$condition->find(TRUE)) {
-      if ($abort) {
-        throw new Exception('CiviRule could not find condition');
-      }
-      return FALSE;
+  public static function getConditionObjectById(int $conditionID, bool $abort = TRUE) {
+    if (isset(self::$conditionClassNames[$conditionID])) {
+      $className = self::$conditionClassNames[$conditionID];
     }
-
-    $className = $condition->class_name;
-    if (!class_exists($className)) {
-      if ($abort) {
-        throw new Exception('CiviRule condition class "' . $className . '" does not exist');
+    else {
+      $condition = new CRM_Civirules_BAO_Condition();
+      $condition->id = $conditionID;
+      if (!$condition->find(TRUE)) {
+        if ($abort) {
+          throw new Exception('CiviRule could not find condition');
+        }
+        return FALSE;
       }
-      return FALSE;
+
+      $className = $condition->class_name;
+      if (!class_exists($className)) {
+        if ($abort) {
+          throw new Exception('CiviRule condition class "' . $className . '" does not exist');
+        }
+        return FALSE;
+      }
+      self::$conditionClassNames[$conditionID] = $className;
     }
 
     $object = new $className();
@@ -165,4 +178,5 @@ class CRM_Civirules_BAO_CiviRulesCondition extends CRM_Civirules_DAO_Condition {
     }
     return $object;
   }
+
 }

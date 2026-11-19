@@ -43,12 +43,24 @@ abstract class CRM_Civirules_Trigger {
   protected bool $ruleDebugEnabled;
 
   /**
+   * @var string
+   */
+  protected string $ruleCreatedDate;
+
+  /**
    * The Rule Conditions
    * Conditions are cached in this variable
    *
    * @var array
    */
   protected array $ruleConditions;
+
+  /**
+   * Cache for getProvidedEntities(), scoped to this instance.
+   *
+   * @var array|null
+   */
+  protected ?array $providedEntities = NULL;
 
   /**
    * If this trigger is associated with an entity this will return the entity name (eg. Contact)
@@ -155,8 +167,8 @@ abstract class CRM_Civirules_Trigger {
    * @return string
    */
   public function getRuleTitle(): string {
-    if (empty($this->ruleTitle) && !empty($this->ruleId)) {
-      $rule = new CRM_Civirules_BAO_Rule();
+    if (!isset($this->ruleTitle) && !empty($this->ruleId)) {
+      $rule = new CRM_Civirules_BAO_CiviRulesRule();
       $rule->id = $this->ruleId;
       if ($rule->find(TRUE)) {
         $this->ruleTitle = $rule->label;
@@ -169,14 +181,38 @@ abstract class CRM_Civirules_Trigger {
    * @return bool
    */
   public function getRuleDebugEnabled(): bool {
-    if (empty($this->ruleDebugEnabled) && !empty($this->ruleId)) {
-      $rule = new CRM_Civirules_BAO_Rule();
+    if (!isset($this->ruleDebugEnabled) && !empty($this->ruleId)) {
+      $rule = new CRM_Civirules_BAO_CiviRulesRule();
       $rule->id = $this->ruleId;
       if ($rule->find(TRUE)) {
         $this->ruleDebugEnabled = $rule->is_debug;
       }
     }
     return $this->ruleDebugEnabled ?? FALSE;
+  }
+
+  /**
+   * @return string
+   */
+  public function getRuleCreatedDate(): string {
+    if (!isset($this->ruleCreatedDate) && !empty($this->ruleId)) {
+      $rule = new CRM_Civirules_BAO_CiviRulesRule();
+      $rule->id = $this->ruleId;
+      if ($rule->find(TRUE)) {
+        $this->ruleCreatedDate = $rule->created_date;
+      }
+    }
+    return $this->ruleCreatedDate ?? '';
+  }
+
+  /**
+   * Does this trigger act on a backlog of existing entities, and therefore
+   * offer a configurable date before which it will not act?
+   *
+   * @return bool
+   */
+  public function supportsTriggerFromDate(): bool {
+    return FALSE;
   }
 
   /**
@@ -220,7 +256,7 @@ abstract class CRM_Civirules_Trigger {
    * @return array of CRM_Civirules_TriggerData_EntityDefinition
    */
   public function getProvidedEntities(): array {
-    if (empty(\Civi::$statics[__CLASS__]['getProvidedEntities'])) {
+    if ($this->providedEntities === NULL) {
       $additionalEntities = $this->getAdditionalEntities();
       foreach ($additionalEntities as $entity) {
         $entities[$entity->key] = $entity;
@@ -228,10 +264,10 @@ abstract class CRM_Civirules_Trigger {
 
       $entity = $this->reactOnEntity();
       $entities[$entity->key] = $entity;
-      \Civi::$statics[__CLASS__]['getProvidedEntities'] = $entities;
+      $this->providedEntities = $entities;
     }
 
-    return \Civi::$statics[__CLASS__]['getProvidedEntities'];
+    return $this->providedEntities;
   }
 
   /**
