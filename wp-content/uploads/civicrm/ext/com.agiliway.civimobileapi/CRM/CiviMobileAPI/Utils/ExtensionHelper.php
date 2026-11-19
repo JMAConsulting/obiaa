@@ -22,7 +22,7 @@ class CRM_CiviMobileAPI_Utils_ExtensionHelper {
       return FALSE;
     }
 
-    if ($extensionStatus['status'] == 'installed') {
+    if (!empty($extensionStatus) && $extensionStatus['status'] == 'installed') {
       return TRUE;
     }
 

@@ -2055,7 +2055,7 @@ class CRM_Stripe_IpnTest extends CRM_Stripe_TestBase {
     if (!$ipnClass->setEventType($event->type)) {
       // We don't handle this event
       return FALSE;
-    };
+    }
     $ipnClass->setVerifyData($verifyRequest);
     if (!$verifyRequest) {
       $ipnClass->setData($event->data);
