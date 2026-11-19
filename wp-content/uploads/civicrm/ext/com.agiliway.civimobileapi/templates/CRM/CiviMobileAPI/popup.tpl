@@ -87,6 +87,7 @@
     cursor: pointer;
     border-radius: 5px;
     z-index: 9999;
+    height: auto;
   }
 
   #civimobile-popup .civi-mobile-popup-close {
@@ -141,6 +142,7 @@
     padding: 3px;
     border: none;
     cursor: pointer;
+    max-width: none;
   }
 
   #civimobile-popup .civi-mobile-popup-logo {

@@ -19,6 +19,8 @@ class CRM_Stripe_CheckTest extends CRM_Stripe_TestBase {
 
   public function setUp(): void {
     parent::setUp();
+    // The checks ignore test processors, so run against a live one.
+    $this->createPaymentProcessor(['is_test' => 0]);
   }
 
   public function tearDown(): void {
@@ -58,6 +60,25 @@ class CRM_Stripe_CheckTest extends CRM_Stripe_TestBase {
   }
 
   /**
+   * Payments taken by a test processor are never flagged.
+   */
+  public function testOrphanedTestProcessorPaymentIntentIsNotFlagged() {
+    $this->setOrCreateStripePaymentProcessor();
+    $contribution = $this->setupPendingContribution();
+    StripePaymentintent::create(FALSE)
+      ->setValues([
+        'stripe_intent_id' => 'pi_mock',
+        'contribution_id' => $contribution['id'],
+        'payment_processor_id' => $this->paymentProcessorID,
+        'status' => 'succeeded',
+        'created_date' => date('Y-m-d H:i:s', strtotime('-1 hour')),
+      ])
+      ->execute();
+
+    $this->assertNotContains('stripe_orphaned_succeeded_paymentintent', $this->getMessageNames());
+  }
+
+  /**
    * Once the Contribution is actually Completed there's nothing to flag.
    */
   public function testCompletedContributionIsNotFlagged() {
@@ -70,6 +91,28 @@ class CRM_Stripe_CheckTest extends CRM_Stripe_TestBase {
         'status' => 'succeeded',
         'created_date' => date('Y-m-d H:i:s', strtotime('-1 hour')),
       ])
+      ->execute();
+
+    $this->assertNotContains('stripe_orphaned_succeeded_paymentintent', $this->getMessageNames());
+  }
+
+  /**
+   * Deleting the Contribution is a deliberate admin action, so its succeeded
+   * PaymentIntent must not keep being reported as unrecorded.
+   */
+  public function testDeletedContributionIsNotFlagged() {
+    $contribution = $this->setupPendingContribution();
+    StripePaymentintent::create(FALSE)
+      ->setValues([
+        'stripe_intent_id' => 'pi_mock',
+        'contribution_id' => $contribution['id'],
+        'payment_processor_id' => $this->paymentProcessorID,
+        'status' => 'succeeded',
+        'created_date' => date('Y-m-d H:i:s', strtotime('-1 hour')),
+      ])
+      ->execute();
+    \Civi\Api4\Contribution::delete(FALSE)
+      ->addWhere('id', '=', $contribution['id'])
       ->execute();
 
     $this->assertNotContains('stripe_orphaned_succeeded_paymentintent', $this->getMessageNames());
@@ -182,6 +225,18 @@ class CRM_Stripe_CheckTest extends CRM_Stripe_TestBase {
     $this->setupDuplicateStripePayments($contribution['id'], 6000, 6000, [60]);
 
     $this->assertContains('stripe_unrecorded_duplicate_payment', $this->getMessageNames());
+  }
+
+  /**
+   * Payments taken by a test processor are never flagged.
+   */
+  public function testDuplicateTestProcessorPaymentIsNotFlagged() {
+    $this->setOrCreateStripePaymentProcessor();
+    $this->getMocksForOneOffPayment();
+    $contribution = $this->setupPendingContribution(['total_amount' => 60]);
+    $this->setupDuplicateStripePayments($contribution['id'], 6000, 6000, [60]);
+
+    $this->assertNotContains('stripe_unrecorded_duplicate_payment', $this->getMessageNames());
   }
 
   /**

@@ -101,10 +101,12 @@ class CRM_CiviMobileAPI_Form_Settings extends CRM_Core_Form {
         CRM_CiviMobileAPI_Form_Settings::class,
         'validateEventButtonColor',
       ]);
-      $this->addFormRule([
-        CRM_CiviMobileAPI_Form_Settings::class,
-        'validateReminderBeforeTaskDue',
-      ]);
+      if (CRM_CiviMobileAPI_Utils_Extension::isTimeTrackerExtensionEnabled()) {
+        $this->addFormRule([
+          CRM_CiviMobileAPI_Form_Settings::class,
+          'validateReminderBeforeTaskDue',
+        ]);
+      }
     }
   }
 
@@ -327,11 +329,6 @@ class CRM_CiviMobileAPI_Form_Settings extends CRM_Core_Form {
         $params['civimobile_event_registration_button_color'] = "#5589B7";
       }
 
-      $days = (int) ($params['civimobile_push_notification_reminder_before_task_due']['days'] ?? self::DEFAULT_REMINDER_DAYS);
-      $hours = (int) ($params['civimobile_push_notification_reminder_before_task_due']['hours'] ?? self::DEFAULT_REMINDER_HOURS);
-      $minutes = (int) ($params['civimobile_push_notification_reminder_before_task_due']['minutes'] ?? self::DEFAULT_REMINDER_MINUTES);
-      $totalMinutes = ($days * 24 * 60) + ($hours * 60) + $minutes;
-
       Civi::settings()
         ->set('civimobile_is_custom_app', $params['civimobile_is_custom_app']);
       Civi::settings()
@@ -358,8 +355,15 @@ class CRM_CiviMobileAPI_Form_Settings extends CRM_Core_Form {
         ->set("civimobile_is_allow_registration", $params['civimobile_is_allow_registration']);
       Civi::settings()
         ->set("civimobile_event_registration_button_color", $params['civimobile_event_registration_button_color']);
-      Civi::settings()
-        ->set("civimobile_push_notification_reminder_before_task_due", $totalMinutes);
+
+      if (CRM_CiviMobileAPI_Utils_Extension::isTimeTrackerExtensionEnabled()) {
+        $days = (int) ($params['civimobile_push_notification_reminder_before_task_due']['days'] ?? self::DEFAULT_REMINDER_DAYS);
+        $hours = (int) ($params['civimobile_push_notification_reminder_before_task_due']['hours'] ?? self::DEFAULT_REMINDER_HOURS);
+        $minutes = (int) ($params['civimobile_push_notification_reminder_before_task_due']['minutes'] ?? self::DEFAULT_REMINDER_MINUTES);
+        $totalMinutes = ($days * 24 * 60) + ($hours * 60) + $minutes;
+        Civi::settings()
+          ->set("civimobile_push_notification_reminder_before_task_due", $totalMinutes);
+      }
 
       CRM_Core_Session::singleton()
         ->setStatus(E::ts('CiviMobile settings updated'), E::ts('CiviMobile Settings'), 'success');

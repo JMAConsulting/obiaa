@@ -30,7 +30,7 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
   protected int $contributionID;
   /**
    * @var int*/
-  protected int $financialTypeID = 1;
+  protected int $financialTypeID;
   /**
    * @var array*/
   protected array $contact;
@@ -95,8 +95,8 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
 
     $headless = \Civi\Test::headless();
 
-    foreach ($this->requiredExtensions as $extensionFile => $extensionKey) {
-      if (!is_dir(__DIR__ . '/../../../../../' . $extensionFile)) {
+    foreach ($this->requiredExtensions as $extensionKey) {
+      if ($this->isExtensionMissing($extensionKey)) {
         civicrm_api3('Extension', 'download', ['key' => $extensionKey]);
       }
       $headless->install($extensionKey);
@@ -105,6 +105,22 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     return $headless
       ->installMe(__DIR__)
       ->apply($reInstall);
+  }
+
+  /**
+   * Whether an extension is absent from every extension directory.
+   *
+   * Asks CiviCRM rather than checking a path next to this one, which does not
+   * hold when this extension is symlinked into the extensions directory.
+   */
+  private function isExtensionMissing(string $key): bool {
+    try {
+      \CRM_Extension_System::singleton()->getFullContainer()->getPath($key);
+      return FALSE;
+    }
+    catch (\CRM_Extension_Exception_MissingException $e) {
+      return TRUE;
+    }
   }
 
   /**
@@ -117,8 +133,8 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     // need to be done differently, so for now just install here until core
     // supports phpunit 10. This should be a no-op in phpunit 9 because it
     // will have already been installed in headless.
-    foreach ($this->requiredExtensions as $extensionFile => $extensionKey) {
-      if (!is_dir(__DIR__ . '/../../../../../' . $extensionFile)) {
+    foreach ($this->requiredExtensions as $extensionKey) {
+      if ($this->isExtensionMissing($extensionKey)) {
         civicrm_api3('Extension', 'download', ['key' => $extensionKey, 'install' => 0]);
       }
     }
@@ -126,6 +142,12 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     // There may be some future edge-cases where we also need to uninstall
     // in tearDown to get an accurate test but at the moment this is fine.
     civicrm_api3('Extension', 'install', ['key' => 'com.drastikbydesign.stripe']);
+
+    // Seeded IDs are offset in tests on newer CiviCRM, so don't assume 1.
+    $this->financialTypeID = \Civi\Api4\FinancialType::get(FALSE)
+      ->addWhere('name', '=', 'Donation')
+      ->execute()
+      ->single()['id'];
 
     // Create Stripe Checkout processor
     $this->setOrCreateStripeCheckoutPaymentProcessor();
@@ -174,11 +196,13 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
 
     // Now we have to add an email address.
     $email = 'susie@example.org';
-    civicrm_api3('email', 'create', [
-      'contact_id' => $this->contactID,
-      'email' => $email,
-      'location_type_id' => 1,
-    ]);
+    \Civi\Api4\Email::create(FALSE)
+      ->setValues([
+        'contact_id' => $this->contactID,
+        'email' => $email,
+        'location_type_id:name' => 'Home',
+      ])
+      ->execute();
     $this->contact['email'] = $email;
   }
 
@@ -196,8 +220,9 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
       'is_default' => 0,
       'is_test' => 1,
       'is_recur' => 1,
-      'user_name' => 'pk_test_PNlMrGPvqOxwLK6Y3A9B2EFn',
-      'password' => 'sk_test_WHbZbmFH97YpY2y4OpVfry9W',
+      // Placeholders: the tests mock the Stripe client and never call Stripe.
+      'user_name' => 'pk_test_mock',
+      'password' => 'sk_test_mock',
       'class_name' => 'Payment_Stripe',
       'billing_mode' => 1,
       'payment_instrument_id' => 1,

@@ -9,6 +9,18 @@ Releases use the following numbering system:
 
 * **[BC]**: Items marked with [BC] indicate a breaking change that will require updates to your code if you are using that code in your extension.
 
+## 6.19.3 (2026-11-10)
+
+* [!352](https://lab.civicrm.org/extensions/stripe/-/merge_requests/352) Deleting a contribution no longer leaves the "Payment succeeded but not recorded" system check reporting it. The Stripe PaymentIntent record now has a foreign key to the contribution, which is cleared when the contribution is deleted. Run the database upgrade: it also clears links to contributions that were already deleted.
+* [!353](https://lab.civicrm.org/extensions/stripe/-/merge_requests/353) Coding-standard fixes to translatable strings (some setting descriptions are now translated paragraph by paragraph).
+
+## 6.19.2 (2026-11-09)
+
+* [!348](https://lab.civicrm.org/extensions/stripe/-/merge_requests/348) Fix [#517](https://lab.civicrm.org/extensions/stripe/-/issues/517): the "Payment succeeded but not recorded" and "Possible duplicate payment" system checks now ignore payments taken by test payment processors (eg. test contributions deleted afterwards), and report as warnings rather than critical errors.
+* [!350](https://lab.civicrm.org/extensions/stripe/-/merge_requests/350) Stripe Checkout: make the success URL absolute when the form supplies a relative one, which Stripe rejected with `invalid_url`.
+* [!347](https://lab.civicrm.org/extensions/stripe/-/merge_requests/347) Docs: Firewall is now listed as required and SweetAlert as recommended; only "make online contributions" is needed to accept payments.
+* [!351](https://lab.civicrm.org/extensions/stripe/-/merge_requests/351) CI: PHPUnit and security scans (dependency advisories, committed credentials, semgrep) now run in GitLab CI; coding-standard fixes; tests no longer depend on seeded IDs.
+
 ## 6.19.1 (2026-10-05)
 
 * [!345](https://lab.civicrm.org/extensions/stripe/-/merge_requests/345) Fix [#519](https://lab.civicrm.org/extensions/stripe/-/issues/519): pressing Enter on a Webform payment page could create a PaymentIntent with no customer and send the user back to the first page. Enter on buttons, links, textareas and selects now behaves natively.

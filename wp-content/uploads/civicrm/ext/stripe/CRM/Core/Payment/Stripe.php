@@ -1669,7 +1669,7 @@ class CRM_Core_Payment_Stripe extends CRM_Core_Payment implements \Civi\Mjwshare
     if (!$ipnClass->setEventType($event->type)) {
       // We don't handle this event
       return FALSE;
-    };
+    }
     $ipnClass->setVerifyData($verifyRequest);
     if (!$verifyRequest) {
       $ipnClass->setData($event->data);
