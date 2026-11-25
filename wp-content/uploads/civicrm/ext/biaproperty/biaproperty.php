@@ -45,6 +45,19 @@ function biaproperty_civicrm_pre($op, $objectName, $id, &$params) {
   }
 }
 
+/**
+ * Implements hook_civicrm_selectWhereClause().
+ *
+ * Allow CiviCRM users to query unit addresses, which have no contact_id.
+ * Required since CiviCRM 6.19.4 to display them in SearchKit/Afform.
+ */
+function biaproperty_civicrm_selectWhereClause($entity, &$clauses, $userId = NULL, $conditions = []) {
+  if ($entity !== 'Address' || !CRM_Core_Permission::check('access CiviCRM', $userId)) {
+    return;
+  }
+  $clauses['id'][0][] = 'IN (SELECT address_id FROM civicrm_unit WHERE address_id IS NOT NULL)';
+}
+
 function biaproperty_civicrm_tabset($tabsetName, &$tabs, $context) {
   if ('civicrm/contact/view' == $tabsetName && !empty($context['contact_id'])) {
     $contactType = \Civi\Api4\Contact::get(FALSE)
