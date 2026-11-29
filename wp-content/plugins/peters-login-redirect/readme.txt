@@ -4,7 +4,7 @@ Tags: after registration redirect, login redirect, logout redirect
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.0
-Stable tag: 3.0.9.0
+Stable tag: 3.0.9.1
 License: GPL-2.0+
 
 Redirect users to different locations after they log in, log out and register based on different conditions.
@@ -73,8 +73,16 @@ Please visit the [plugin page](https://loginwp.com/?utm_source=wprepo&utm_medium
 
 Login redirects not working? This plugin uses WordPress's standard login_redirect hook. The usual cause of problems is that another plugin is using the hook first, or there is a custom login form that isn't even running through the standard WordPress login functions.
 
+= Where do I report security bugs found in this plugin? =
+Please report security bugs found in the source code of the Login WP plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/d3932817-a6d6-469e-a3d0-91e57ae05979). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+
 == Changelog ==
 
+
+= 3.0.9.1 =
+
+* Added: Option to enable/disable redirection rules without deleting them
+* Improved: Collapsible postboxes on admin pages
 
 = 3.0.9.0 =
 
