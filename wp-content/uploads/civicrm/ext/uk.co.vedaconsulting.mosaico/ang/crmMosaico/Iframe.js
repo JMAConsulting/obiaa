@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
 
   /**
    * The class CrmMosaicoIframe allows you to instantiate and manage a
@@ -220,4 +220,4 @@
   });
 
 
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

@@ -9,6 +9,13 @@ Releases use the following numbering system:
 
 * **[BC]**: Items marked with [BC] indicate a breaking change that will require updates to your code if you are using that code in your extension.
 
+## 6.19.4 (2026-11-24)
+
+* [!357](https://lab.civicrm.org/extensions/stripe/-/merge_requests/357) Stripe Checkout: recurring contributions made through FormBuilder were taken as one-off payments. The Checkout Session now reads the frequency from the linked recurring contribution.
+* [!358](https://lab.civicrm.org/extensions/stripe/-/merge_requests/358) Code cleanup: recurring Checkout Session params are set in one place (`alterParamsForRecurring()`).
+* [!355](https://lab.civicrm.org/extensions/stripe/-/merge_requests/355) Store the flag passed to `StripePaymentintent::writeRecord()` rather than always 'NC'. Only 'NC' is passed today, so no stored data is wrong.
+* [!356](https://lab.civicrm.org/extensions/stripe/-/merge_requests/356) Fix the "Upgrade now" link on the Payment Shared (mjwshared) minimum version system check, which core rejected with "Extension Key does not match expected standard".
+
 ## 6.19.3 (2026-11-10)
 
 * [!352](https://lab.civicrm.org/extensions/stripe/-/merge_requests/352) Deleting a contribution no longer leaves the "Payment succeeded but not recorded" system check reporting it. The Stripe PaymentIntent record now has a foreign key to the contribution, which is cleared when the contribution is deleted. Run the database upgrade: it also clears links to contributions that were already deleted.
