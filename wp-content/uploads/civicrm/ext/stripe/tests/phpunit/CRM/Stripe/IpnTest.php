@@ -1013,6 +1013,73 @@ class CRM_Stripe_IpnTest extends CRM_Stripe_TestBase {
   }
 
   /**
+   * The FormBuilder checkout options only get a contribution ID, so a
+   * recurring contribution must take its schedule from its ContributionRecur
+   * and start a subscription-mode Checkout Session.
+   *
+   * @dataProvider checkoutOptionProvider
+   */
+  public function testCheckoutStartForRecurringContributionCreatesSubscription(string $optionClass, string $optionName): void {
+    $this->setOrCreateStripePaymentProcessor();
+    $this->getMocksForOneOffPayment();
+    $sessionParams = $this->getMocksForCheckoutSessionCapturingParams();
+    $this->setupRecurringContribution(['frequency_unit' => 'week', 'frequency_interval' => 2]);
+
+    $checkoutOption = new $optionClass([], $this->paymentProcessor);
+    $checkoutOption->startCheckout(new \Civi\Checkout\CheckoutSession($this->contributionID, $optionName));
+
+    $this->assertSame('subscription', $sessionParams['mode']);
+    $this->assertSame(['interval' => 'week', 'interval_count' => 2], $sessionParams['line_items'][0]['price_data']['recurring']);
+    $this->assertSame((string) $this->contributionRecurID, $sessionParams['subscription_data']['metadata'][\CRM_Stripe_Api::METADATA_CONTRIBUTION_RECUR_ID]);
+    $this->assertArrayNotHasKey('payment_intent_data', $sessionParams);
+  }
+
+  /**
+   * A contribution with no ContributionRecur starts a one-off payment session.
+   *
+   * @dataProvider checkoutOptionProvider
+   */
+  public function testCheckoutStartForOneOffContributionCreatesPayment(string $optionClass, string $optionName): void {
+    $this->setOrCreateStripePaymentProcessor();
+    $this->getMocksForOneOffPayment();
+    $sessionParams = $this->getMocksForCheckoutSessionCapturingParams();
+    $contribution = $this->setupPendingContribution(['invoice_id' => md5(uniqid(mt_rand(), TRUE))]);
+
+    $checkoutOption = new $optionClass([], $this->paymentProcessor);
+    $checkoutOption->startCheckout(new \Civi\Checkout\CheckoutSession($contribution['id'], $optionName));
+
+    $this->assertSame('payment', $sessionParams['mode']);
+    $this->assertArrayNotHasKey('recurring', $sessionParams['line_items'][0]['price_data']);
+    $this->assertArrayNotHasKey('subscription_data', $sessionParams);
+  }
+
+  public static function checkoutOptionProvider(): array {
+    return [
+      'hosted' => [\Civi\Stripe\CheckoutOption\StripeHostedCheckout::class, 'stripe_hosted_checkout'],
+      'embedded' => [\Civi\Stripe\CheckoutOption\StripeEmbeddedCheckout::class, 'stripe_embedded_checkout'],
+    ];
+  }
+
+  /**
+   * Mock checkout->sessions->create() and record the params it was given.
+   *
+   * @return \ArrayObject
+   *   Filled with the create() params once the session has been started.
+   */
+  private function getMocksForCheckoutSessionCapturingParams(): \ArrayObject {
+    $sessionParams = new \ArrayObject();
+    $mockCheckoutSession = $this->getMocksForCheckoutSession();
+    $this->paymentObject->stripeClient->checkout->sessions = $this->createMock('Stripe\\Service\\Checkout\\SessionService');
+    $this->paymentObject->stripeClient->checkout->sessions
+      ->method('create')
+      ->willReturnCallback(function (array $params) use ($sessionParams, $mockCheckoutSession) {
+        $sessionParams->exchangeArray($params);
+        return $mockCheckoutSession;
+      });
+    return $sessionParams;
+  }
+
+  /**
    * Test creating a recurring contribution and
    * update it after creation. @todo The membership should also be updated.
    */

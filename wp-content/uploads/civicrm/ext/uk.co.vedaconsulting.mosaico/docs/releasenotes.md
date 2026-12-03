@@ -1,3 +1,18 @@
+## Release 3.15.0 (2026-12-02)
+
+* [!747](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/747) Fix Mosaico mailings created from a SearchKit "Email" action silently losing their content on save ([#715](https://lab.civicrm.org/extensions/mosaico/-/issues/715)).
+* [!739](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/739) Fix a JavaScript TypeError on the mailing "Preview/Test" step.
+* [!746](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/746) Fix the remaining misspellings of the `edit user-driven message templates` permission (follow-up to !720), so users with only that permission can reach the template list, editor and image upload.
+* [!740](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/740) Allow users with `edit message templates` or `edit user-driven message templates` to read Mosaico templates through API4 without also needing `access CiviCRM`.
+* [!741](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/741) Speed up the token search in the "Insert Token" dialog on sites with many tokens.
+* [!742](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/742) Rename the Composer package from `civipkg/uk.co.vedaconsulting.mosaico` to `civicrm/mosaico`. Sites that install Mosaico with Composer must change their `require` to the new name to receive this and later releases.
+* [!737](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/737) Remove unused `CRM._` (lodash) references from the JavaScript wrappers.
+* [!749](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/749) Replace the remaining lodash (`CRM._`) calls with native JavaScript, ahead of its deprecation in CiviCRM core.
+* [!738](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/738) Convert to PHP short array syntax.
+* [!743](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/743) Fix civilint violations.
+* [!745](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/745) Run PHPUnit, security and legacy scans on GitLab CI instead of CiviCARROT; replace `API_Exception` with `CRM_Core_Exception`.
+* [!744](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/744) Drop the Sass build: `css/mosaico-bootstrap.css` is now edited directly, and the unused `css/legacy.css` is removed.
+
 ## Release 3.14.0 (2026-09-06)
 
 * [!733](https://lab.civicrm.org/extensions/mosaico/-/merge_requests/733) Fix `createResizedImage()` to preserve the aspect ratio when both dimensions are given.

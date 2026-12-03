@@ -1,5 +1,5 @@
 {
-  "name": "civipkg/uk.co.vedaconsulting.mosaico",
+  "name": "civicrm/mosaico",
   "type": "civicrm-ext",
   "require": {
     "intervention/image": "^3.0"

@@ -55,10 +55,11 @@ class Check extends AutoSubscriber {
 
   /**
    * @param string $extensionName
+   * @param string $extensionKey
    * @param string $minVersion
    * @param string $actualVersion
    */
-  private function requireExtensionMinVersion(string $extensionName, string $minVersion, string $actualVersion) {
+  private function requireExtensionMinVersion(string $extensionName, string $extensionKey, string $minVersion, string $actualVersion) {
     $actualVersionModified = $actualVersion;
     if (substr($actualVersion, -4) === '-dev') {
       $actualVersionModified = substr($actualVersion, 0, -4);
@@ -100,7 +101,7 @@ class Check extends AutoSubscriber {
         E::ts('Upgrade %1 now', [1 => $extensionName]),
         NULL,
         'href',
-        ['path' => 'civicrm/admin/extensions', 'query' => ['action' => 'update', 'id' => $extensionName, 'key' => $extensionName]]
+        ['path' => 'civicrm/admin/extensions', 'query' => ['action' => 'update', 'id' => $extensionKey, 'key' => $extensionKey]]
       );
       $this->messages[] = $message;
     }
@@ -141,7 +142,7 @@ class Check extends AutoSubscriber {
       $this->messages[] = $message;
     }
     else {
-      $this->requireExtensionMinVersion($extensionName, self::MIN_VERSION_MJWSHARED, $extension['version']);
+      $this->requireExtensionMinVersion($extensionName, $extensionKey, self::MIN_VERSION_MJWSHARED, $extension['version']);
     }
   }
 
@@ -173,7 +174,7 @@ class Check extends AutoSubscriber {
       $this->messages[] = $message;
     }
     if (isset($extensions['id']) && $extensions['values'][$extensions['id']]['status'] === 'installed') {
-      $this->requireExtensionMinVersion($extensionName, self::MIN_VERSION_FIREWALL, $extensions['values'][$extensions['id']]['version']);
+      $this->requireExtensionMinVersion($extensionName, $extensionName, self::MIN_VERSION_FIREWALL, $extensions['values'][$extensions['id']]['version']);
     }
   }
 

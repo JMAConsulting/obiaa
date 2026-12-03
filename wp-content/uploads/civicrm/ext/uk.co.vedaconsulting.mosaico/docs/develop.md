@@ -3,8 +3,7 @@
 This extension integrates `voidlabs/mosaico` with CiviCRM.  Like CiviCRM, the main body of this extension is built on
 PHP, MySQL, and AngularJS. You can generally develop updates to the extension in a regular CiviCRM environment.
 
-There are a few important exceptions and additions: the stylesheets (`./sass`, `./css`) and the editor (`voidlabs/mosaico`).
-If you wish to develop patches for these, then it will require additional tools and processes.
+The main exception is the editor (`voidlabs/mosaico`): developing patches for it requires additional tools and processes.
 
 ## Requirements
 
@@ -14,11 +13,11 @@ If you wish to develop patches for these, then it will require additional tools 
     * [`composer`](https://git-scm.com/)
     * [`cv`](https://github.com/civicrm/cv) (*recommended*)
     * [`phpunit`](https://phpunit.de) (*recommended*)
-* *Stylesheet Development* and *Editor Development*
+* *Editor Development*
     * [`nodejs`](https://nodejs.org/en) (*Currently the mosaico build script is requires v18 or v22. You can use
         [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) to use multiple versions of nodejs. Eg. `nvm install 22 && nvm use 22`*)
     * [`npm`](https://www.npmjs.com)
-    * [`grunt-cli`](http://gruntjs.com/getting-started) (*only for Editor Development, see below*)
+    * [`grunt-cli`](http://gruntjs.com/getting-started)
 
 ## Basic Development
 
@@ -43,23 +42,7 @@ At this point, you can iteratively develop patches.  Submit proposed updates via
 
 ## Stylesheet Development
 
-This project depends on `sass` to compile its CSS. Some Bootstrap 3 mixins/variables from the
-[Shoreditch theme](https://github.com/civicrm/org.civicrm.shoreditch) are vendored into `sass/vendor/shoreditch/` (see the
-README there) rather than requiring a separate clone of that extension.
-
-Before you can compile the CSS you need to do the following from within this extension's directory:
-
-```
-npm install
-```
-
-You can then compile the Sass from sass/, recreating files in css/ like this:
-
-```
-./compile-sass-to-css.sh
-```
-
-Commit changes for both SCSS and CSS. Submit proposed updates via GitLab merge requests.
+The stylesheet is plain CSS: edit `css/mosaico-bootstrap.css` directly. It is checked by stylelint in CI (`civilint`).
 
 ## Editor Development
 
