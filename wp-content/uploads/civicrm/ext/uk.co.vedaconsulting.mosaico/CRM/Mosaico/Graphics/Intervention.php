@@ -139,7 +139,7 @@ class CRM_Mosaico_Graphics_Intervention extends CRM_Mosaico_Graphics_Interface {
       'h' => (int) round($img->height() * $scaledRatio),
     ];
     $tgtBox = [
-      'w' => $width  ?: (int) round($img->width() * $height / $img->height()),
+      'w' => $width ?: (int) round($img->width() * $height / $img->height()),
       'h' => $height ?: (int) round($img->height() * $width / $img->width()),
     ];
 

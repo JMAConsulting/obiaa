@@ -255,10 +255,18 @@ function mosaico_civicrm_mailingTemplateTypes(&$types) {
  * Implements hook_civicrm_pre().
  */
 function mosaico_civicrm_pre($op, $objectName, $id, &$params) {
-  if ($objectName === 'Mailing' && $op === 'create') {
-    if (isset($params['template_type']) && $params['template_type'] === 'mosaico') {
+  if ($objectName === 'Mailing' && ($params['template_type'] ?? NULL) === 'mosaico') {
+    if ($op === 'create') {
       $params['header_id'] = 'null';
       $params['footer_id'] = 'null';
+      if (empty($params['template_options']) || in_array($params['template_options'], ['null', '[]', '{}'], TRUE)) {
+        $params['template_options'] = ['nonce' => 1];
+      }
+    }
+    elseif ($op === 'edit' && array_key_exists('template_options', $params)) {
+      if ($params['template_options'] === [] || in_array($params['template_options'], ['[]', '{}'], TRUE)) {
+        $params['template_options'] = ['nonce' => 1];
+      }
     }
   }
 }
@@ -268,7 +276,6 @@ function mosaico_civicrm_pre($op, $objectName, $id, &$params) {
  */
 function mosaico_civicrm_container(\Symfony\Component\DependencyInjection\ContainerBuilder $container) {
   $container->addResource(new \Symfony\Component\Config\Resource\FileResource(__FILE__));
-  require_once 'CRM/Mosaico/Services.php';
   CRM_Mosaico_Services::registerServices($container);
 }
 

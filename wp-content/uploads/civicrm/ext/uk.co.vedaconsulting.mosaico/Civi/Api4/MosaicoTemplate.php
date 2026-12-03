@@ -15,15 +15,17 @@ class MosaicoTemplate extends Generic\DAOEntity {
    */
   public static function permissions():array {
     return [
-      'get' => ['access CiviCRM'],
+      'get' => [
+        ['access CiviCRM', 'edit message templates', 'edit user-driven message templates'],
+      ],
       'create' => [
-        ['edit message templates', 'edit user driven message templates'],
+        ['edit message templates', 'edit user-driven message templates'],
       ],
       'update' => [
-        ['edit message templates', 'edit user driven message templates'],
+        ['edit message templates', 'edit user-driven message templates'],
       ],
       'delete' => [
-        ['edit message templates', 'edit user driven message templates'],
+        ['edit message templates', 'edit user-driven message templates'],
       ],
     ];
   }

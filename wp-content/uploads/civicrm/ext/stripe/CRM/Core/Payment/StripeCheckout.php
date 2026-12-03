@@ -148,11 +148,7 @@ class CRM_Core_Payment_StripeCheckout extends CRM_Core_Payment_Stripe {
         $successUrl,
         $this->getCancelUrl($paymentParams['qfKey']),
         $this->getIsTestMode(),
-        $paymentParams['contributionID'],
-        // NOTE: frequency_unit is passed even if not a recurring contribution
-        // so check the presence of contributionRecurID
-        !empty($paymentParams['contributionRecurID']) ? $paymentParams['frequency_unit'] : NULL,
-        $paymentParams['frequency_interval'] ?? 1,
+        $paymentParams['contributionID']
       );
 
     $redirectUrl = $checkoutSession->url;
