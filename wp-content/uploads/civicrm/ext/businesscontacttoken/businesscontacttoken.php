@@ -12,6 +12,14 @@ use CRM_Businesscontacttoken_ExtensionUtil as E;
  */
 function businesscontacttoken_civicrm_config(&$config): void {
   _businesscontacttoken_civix_civicrm_config($config);
+  // Register the token listeners at runtime rather than in the cached service
+  // container, so they work as soon as the extension is enabled.
+  if (isset(Civi::$statics[__FUNCTION__])) {
+    return;
+  }
+  Civi::$statics[__FUNCTION__] = TRUE;
+  Civi::dispatcher()->addListener('civi.token.list', 'businesscontacttoken_register_token');
+  Civi::dispatcher()->addListener('civi.token.eval', 'businesscontacttoken_evaluate_token');
 }
 
 /**
@@ -30,12 +38,6 @@ function businesscontacttoken_civicrm_install(): void {
  */
 function businesscontacttoken_civicrm_enable(): void {
   _businesscontacttoken_civix_civicrm_enable();
-}
-
-function businesscontacttoken_civicrm_container($container) {
-  $container->addResource(new \Symfony\Component\Config\Resource\FileResource(__FILE__));
-  $container->findDefinition('dispatcher')->addMethodCall('addListener', ['civi.token.eval', 'businesscontacttoken_evaluate_token']);
-  $container->findDefinition('dispatcher')->addMethodCall('addListener', ['civi.token.list', 'businesscontacttoken_register_token']);
 }
 
 function businesscontacttoken_register_token(\Civi\Token\Event\TokenRegisterEvent $e) {
