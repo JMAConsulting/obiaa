@@ -5,7 +5,7 @@ Requires at least: 5.1
 Requires PHP: 5.6
 Donate link: https://easyupdatesmanager.com
 Tested up to: 7.2
-Stable tag: 9.0.24
+Stable tag: 9.0.25
 License: GPLv2 or later
 
 Manage all your WordPress updates, including individual updates, automatic updates, logs, and loads more. This also works very well with WordPress Multisite.
@@ -25,7 +25,7 @@ https://vimeo.com/288535460
 <li>Select which plugins and themes can be automatically updated</li>
 <li>Disable core, plugin, theme, and translation updates</li>
 <li>Force Updates to check that automatic updates are working</li>
-<li>Integrate with <a href="https://updraftplus.com/">UpdraftPlus</a></li>
+<li>Integrate with <a href="https://teamupdraft.com/updraftplus/">UpdraftPlus</a></li>
 <li>Configure email notification settings</li>
 <li>And much more…</li>
 </ul>
@@ -43,8 +43,8 @@ Premium features include:
 <li>External logging - Get alerts when new updates have been logged</li>
 <li>Anonymization - Control what is sent to the WordPress API</li>
 <li>Delayed updates - Delay automatic updates in the case of hotfixes and frequent releases</li>
-<li>Auto backups: integrates with <a href="https://updraftplus.com/">UpdraftPlus</a> and take a backup before your site is updated</li>
-<li>UpdraftCentral: fully integrates with <a href="https://updraftplus.com/updraftcentral/">UpdraftCentral</a></li>
+<li>Auto backups: integrates with <a href="https://teamupdraft.com/updraftplus/">UpdraftPlus</a> and take a backup before your site is updated</li>
+<li>UpdraftCentral: fully integrates with <a href="https://teamupdraft.com/updraftcentral/">UpdraftCentral</a></li>
 <li>Log clearing schedule: keeps your logs table under control and deletes entries according to your own schedule</li>
 <li>Import/Export settings: exports your settings from one site to another for quick configuration</li>
 <li>Email notification of updates: gives you weekly or monthly reports of pending updates </li>
@@ -125,6 +125,11 @@ Since third-party providers use custom update mechanisms, we cannot always guara
 For additional information and FAQs for Easy Updates Manager <a href="https://easyupdatesmanager.com">check out our website</a>.
 
 == Changelog ==
+
+= 9.0.25 - 2026-12-07 =
+
+* FIX: Fixed an issue where plugins failed to reactivate after an HTTP 503 response during automatic updates
+* TWEAK: Addressed missing translator comments across all affected files to resolve the "WordPress.WP.I18n.MissingTranslatorsComment" issue identified during Plugin Check (PCP) validation and improve internationalization compliance
 
 = 9.0.24 - 2026-11-10 =
 
@@ -466,4 +471,4 @@ For past changelogs, <a href="https://easyupdatesmanager.com/blog/">please visit
 
 == Upgrade Notice ==
 
-* 9.0.24: Black Friday promotional materials. A recommended update for all.
+* 9.0.25: Improved plugin reactivation and translation compliance. A recommended update for all.

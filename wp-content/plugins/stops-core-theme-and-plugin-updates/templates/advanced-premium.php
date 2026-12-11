@@ -2,8 +2,8 @@
 // phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- both free and premium versions have different plugin slugs but share the same text domain to ensure consistency and simplify translation management.
 if (!defined('ABSPATH')) die('No direct access.');
 $easy_updates_manager_url = 'https://easyupdatesmanager.com/buy/?utm=eum-premium-tab';
-$updraftcentral_url = 'https://updraftplus.com/updraftcentral/?utm=eum-premium-tab';
-$updraftplus_url = 'https://updraftplus.com/?utm=eum-premium-tab';
+$updraftcentral_url = 'https://teamupdraft.com/updraftcentral/?utm=eum-premium-tab';
+$updraftplus_url = 'https://teamupdraft.com/updraftplus/?utm=eum-premium-tab';
 $easy_updates_manager_downloads = '200,000';
 ?>
 <div class="advanced-premium">
@@ -29,8 +29,22 @@ $easy_updates_manager_downloads = '200,000';
 			<li><strong><?php esc_html_e('External logging', 'stops-core-theme-and-plugin-updates'); ?></strong><span class="mpsum-list-description"><?php esc_html_e('Sends alert when updates have taken place.', 'stops-core-theme-and-plugin-updates'); ?></span></li>
 			<li><strong><?php esc_html_e('Anonymization', 'stops-core-theme-and-plugin-updates'); ?></strong><span class="mpsum-list-description"><?php esc_html_e("Controls what is sent to the WordPress.org API; stop sending unnecessary/analytics data.", 'stops-core-theme-and-plugin-updates'); ?></span></li>
 			<li><strong><?php esc_html_e('Delayed updates', 'stops-core-theme-and-plugin-updates'); ?></strong><span class="mpsum-list-description"><?php esc_html_e('Delays automatic updates by a set time to prevent installing short-lived (e.g. buggy) updates.', 'stops-core-theme-and-plugin-updates'); ?></span></li>
-			<li><strong><?php esc_html_e('Automatic backups', 'stops-core-theme-and-plugin-updates');?></strong><span class="mpsum-list-description"><?php printf(esc_html__('Takes a backup before your website is updated via an integration with %s', 'stops-core-theme-and-plugin-updates'), '<a href="'.esc_url($updraftplus_url).'">UpdraftPlus</a>'); ?></span></li>
-			<li><strong>UpdraftCentral</strong><span class="mpsum-list-description"><?php printf(esc_html__('Fully integrates with %s for centralized remote control.', 'stops-core-theme-and-plugin-updates'), '<a href="'.esc_url($updraftcentral_url).'">UpdraftCentral</a>'); ?></span></li>
+			<li><strong><?php esc_html_e('Automatic backups', 'stops-core-theme-and-plugin-updates');?></strong>
+				<span class="mpsum-list-description">
+					<?php
+						/* translators: %s: UpdraftPlus link */
+						printf(esc_html__('Takes a backup before your website is updated via an integration with %s', 'stops-core-theme-and-plugin-updates'), '<a href="'.esc_url($updraftplus_url).'">UpdraftPlus</a>');
+					?>
+				</span>
+			</li>
+			<li><strong>UpdraftCentral</strong>
+				<span class="mpsum-list-description">
+					<?php
+						/* translators: %s: UpdraftCentral link */
+						printf(esc_html__('Fully integrates with %s for centralized remote control.', 'stops-core-theme-and-plugin-updates'), '<a href="'.esc_url($updraftcentral_url).'">UpdraftCentral</a>');
+					?>
+				</span>
+			</li>
 			<li><strong><?php esc_html_e('Log clearing', 'stops-core-theme-and-plugin-updates'); ?></strong><span class="mpsum-list-description"><?php esc_html_e('Automatically prune your logs via scheduled deletion of older entries.', 'stops-core-theme-and-plugin-updates'); ?></span></li>
 			<li><strong><?php esc_html_e('Import/export', 'stops-core-theme-and-plugin-updates');?></strong><span class="mpsum-list-description"><?php esc_html_e('Export your settings from one site to another for quicker setup.', 'stops-core-theme-and-plugin-updates');?></span></li>
 			<li><strong><?php esc_html_e('E-mail notifications', 'stops-core-theme-and-plugin-updates'); ?></strong><span class="mpsum-list-description"><?php esc_html_e('Send weekly or monthly reports of pending updates.', 'stops-core-theme-and-plugin-updates'); ?></span></li>
