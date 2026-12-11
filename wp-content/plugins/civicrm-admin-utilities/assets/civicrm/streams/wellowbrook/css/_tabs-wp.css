@@ -228,6 +228,7 @@ WordPress style Panels.
 
 /* Raise Main Panel under bottom pixel of Tabs */
 .crm-container #bootstrap-theme > div[role="tabpanel"],
+.crm-container #bootstrap-theme > .panel > div[role="tabpanel"],
 .crm-container .ui-tabs > div[role="tabpanel"],
 .crm-container #bootstrap-theme > div[ng-show="$ctrl.tab === 'segment'"],
 #mainTabContainer .ui-tabs-panel,
@@ -237,6 +238,7 @@ WordPress style Panels.
 
 /* Panels need a border. */
 .crm-container #bootstrap-theme > div[role="tabpanel"],
+.crm-container #bootstrap-theme > .panel > div[role="tabpanel"],
 .crm-container #bootstrap-theme > div[ng-show="$ctrl.tab === 'segment'"],
 .crm-container .ui-tabs .ui-tabs-panel {
 	border: var(--crm-contact-panel-border);
@@ -1336,6 +1338,44 @@ CiviCRM Dashboard.
 /* Match WordPress with caret down. */
 #civicrm-dashboard .crm-dashlet-header .fa-caret-right:before {
 	content: '\f0d8';
+}
+
+/* Dashlets after 6.20.0. */
+#civicrm-dashboard .crm-dashlet:has(details) {
+	margin-bottom: var(--crm-padding-reg);
+}
+
+#civicrm-dashboard crm-dashlet:has(details) {
+	--crm-dashlet-padding: 0;
+}
+
+.crm-container .crm-dashlet crm-dashlet > details {
+	margin-bottom: 0;
+}
+
+#civicrm-dashboard .crm-dashlet-actions {
+	padding-top: 16px;
+}
+
+#civicrm-dashboard .crm-dashlet-actions > a {
+	height: 1.62rem;
+	width: 1.62rem;
+	padding: 0;
+	padding-top: 0.25rem;
+	font-size: 14px;
+	text-align: center;
+}
+
+.crm-container .crm-dashlet-actions .crm-i.fa-times {
+	color: var(--crm-icon-danger-color);
+}
+
+#civicrm-dashboard summary.crm-dashlet-header {
+	padding-left: 12px;
+}
+
+#civicrm-dashboard summary.crm-dashlet-header h3 {
+	padding-left: 4px;
 }
 
 

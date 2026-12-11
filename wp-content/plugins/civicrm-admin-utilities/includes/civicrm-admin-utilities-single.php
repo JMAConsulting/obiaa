@@ -460,6 +460,9 @@ class CiviCRM_Admin_Utilities_Single {
 		// Add Afform Angular modules when required.
 		add_action( 'wp', [ $this, 'afform_scripts' ] );
 
+		// Maybe dequeue various stylesheets.
+		add_action( 'admin_enqueue_scripts', [ $this, 'admin_scripts_dequeue' ], 100 );
+
 	}
 
 	// -------------------------------------------------------------------------
@@ -1494,6 +1497,9 @@ class CiviCRM_Admin_Utilities_Single {
 			$admin_bar_groups = 1;
 		}
 
+		// Include CiviCRM navigation in the native command palette.
+		$command_palette = $this->setting_get( 'command_palette', '0' );
+
 		// Include template file.
 		include CIVICRM_ADMIN_UTILITIES_PATH . 'assets/templates/metaboxes/site-metabox-admin-bar.php';
 
@@ -1852,6 +1858,40 @@ class CiviCRM_Admin_Utilities_Single {
 			 */
 			do_action( 'civicrm_admin_utilities_admin_overridden' );
 
+		}
+
+	}
+
+	/**
+	 * Dequeues stylesheets on the CiviCRM admin screen.
+	 *
+	 * Some plugins enqueue their stylesheets throughout WordPress admin. These can
+	 * interfere with RiverLea and/or other CiviCRM admin themes. Let's get rid.
+	 *
+	 * Currently dequeues:
+	 *
+	 * * Advanced Custom Fields global CSS file.
+	 * * ACF Extended admin CSS files.
+	 *
+	 * @since 1.1.3
+	 */
+	public function admin_scripts_dequeue() {
+
+		// Only dequeue on the CiviCRM admin screen.
+		$screen = get_current_screen();
+		if ( 'toplevel_page_CiviCRM' !== $screen->id ) {
+			return;
+		}
+
+		// Dequeue the ACF stylesheet.
+		if ( defined( 'ACF_VERSION' ) ) {
+			wp_dequeue_style( 'acf-global' );
+		}
+
+		// Dequeue the ACF Extended stylesheets.
+		if ( defined( 'ACFE_VERSION' ) ) {
+			wp_dequeue_style( 'acf-extended-admin' );
+			wp_dequeue_style( 'acf-extended-admin-input' );
 		}
 
 	}
@@ -2244,6 +2284,28 @@ class CiviCRM_Admin_Utilities_Single {
 			'href'   => $this->get_link( 'civicrm/contact/search/advanced', 'reset=1' ),
 		];
 		$wp_admin_bar->add_node( $node );
+
+		// Searchkit is now required - support older versions by checking.
+		if ( $this->plugin->civicrm->extension_is_enabled( 'org.civicrm.search_kit' ) ) {
+			$node = [
+				'id'     => 'cau-13',
+				'parent' => $id,
+				'title'  => __( 'SearchKit', 'civicrm-admin-utilities' ),
+				'href'   => $this->get_link( 'civicrm/admin/search' ),
+			];
+			$wp_admin_bar->add_node( $node );
+		}
+
+		// Form Builder.
+		if ( $this->plugin->civicrm->extension_is_enabled( 'org.civicrm.afform_admin' ) ) {
+			$node = [
+				'id'     => 'cau-14',
+				'parent' => $id,
+				'title'  => __( 'Form Builder', 'civicrm-admin-utilities' ),
+				'href'   => $this->get_link( 'civicrm/admin/afform' ),
+			];
+			$wp_admin_bar->add_node( $node );
+		}
 
 		// Maybe hide "Manage Groups" menu item.
 		if ( $this->setting_get( 'admin_bar_groups', '0' ) === '1' ) {
@@ -3103,6 +3165,9 @@ class CiviCRM_Admin_Utilities_Single {
 		// Do not hide "Manage Groups" menu item from Shortcuts Menu.
 		$settings['admin_bar_groups'] = '0';
 
+		// Keep command palette integration opt-in.
+		$settings['command_palette'] = '0';
+
 		// Init post types with defaults.
 		$settings['post_types'] = [ 'post', 'page' ];
 
@@ -3188,6 +3253,7 @@ class CiviCRM_Admin_Utilities_Single {
 		$fix_soft_delete      = isset( $_POST[ $prefix . 'fix_soft_delete' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'fix_soft_delete' ] ) ) : 0;
 		$admin_bar            = isset( $_POST[ $prefix . 'admin_bar' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'admin_bar' ] ) ) : 0;
 		$admin_bar_groups     = isset( $_POST[ $prefix . 'admin_bar_groups' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'admin_bar_groups' ] ) ) : 0;
+		$command_palette      = isset( $_POST[ $prefix . 'command_palette' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'command_palette' ] ) ) : 0;
 		$fix_api_timezone     = isset( $_POST[ $prefix . 'fix_api_timezone' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'fix_api_timezone' ] ) ) : 0;
 		$flush_cache          = isset( $_POST[ $prefix . 'cache' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'cache' ] ) ) : 0;
 		$wellow_enable        = isset( $_POST[ $prefix . 'wellow_enable' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'wellow_enable' ] ) ) : 0;
@@ -3337,6 +3403,9 @@ class CiviCRM_Admin_Utilities_Single {
 		} else {
 			$this->setting_set( 'admin_bar_groups', '0' );
 		}
+
+		// Did we ask to enable the command pallette?
+		$this->setting_set( 'command_palette', 1 === $command_palette ? '1' : '0' );
 
 		// Which post types are we enabling the CiviCRM button on?
 		if ( ! empty( $post_types ) ) {

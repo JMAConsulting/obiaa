@@ -66,6 +66,15 @@ class CAU_CiviCRM {
 	public $menu;
 
 	/**
+	 * WordPress command palette integration.
+	 *
+	 * @since 1.1.3
+	 * @access public
+	 * @var CAU_CiviCRM_Command_Palette
+	 */
+	public $command_palette;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.0.9
@@ -123,6 +132,7 @@ class CAU_CiviCRM {
 		require CIVICRM_ADMIN_UTILITIES_PATH . 'includes/classes/civicrm/class-civicrm-domain.php';
 		require CIVICRM_ADMIN_UTILITIES_PATH . 'includes/classes/civicrm/class-civicrm-theme.php';
 		require CIVICRM_ADMIN_UTILITIES_PATH . 'includes/classes/civicrm/class-civicrm-menu.php';
+		require CIVICRM_ADMIN_UTILITIES_PATH . 'includes/classes/civicrm/class-civicrm-command-palette.php';
 
 	}
 
@@ -134,10 +144,11 @@ class CAU_CiviCRM {
 	private function setup_objects() {
 
 		// Initialise objects.
-		$this->ufmatch = new CAU_CiviCRM_UFMatch( $this );
-		$this->domain  = new CAU_CiviCRM_Domain( $this );
-		$this->theme   = new CAU_CiviCRM_Theme( $this );
-		$this->menu    = new CAU_CiviCRM_Menu( $this );
+		$this->ufmatch         = new CAU_CiviCRM_UFMatch( $this );
+		$this->domain          = new CAU_CiviCRM_Domain( $this );
+		$this->theme           = new CAU_CiviCRM_Theme( $this );
+		$this->menu            = new CAU_CiviCRM_Menu( $this );
+		$this->command_palette = new CAU_CiviCRM_Command_Palette( $this );
 
 	}
 
