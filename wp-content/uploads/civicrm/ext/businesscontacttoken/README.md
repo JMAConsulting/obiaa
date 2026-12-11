@@ -2,14 +2,16 @@
 
 ![Screenshot](/images/screenshot.png)
 
-(*FIXME: In one or two paragraphs, describe what the extension does and why one would download it. *)
+Adds the `{update_business.contact_id}` token ("Update Business Links"). For the recipient it renders a list of links, one per member business (contact sub-type `Members_Businesses_`) they are an active "Employee of". Each link opens the WordPress `update-business` form with `cid`, `bid` and a checksum `cs`; the `acf-add-business` plugin rejects links whose checksum is invalid or whose contact is not an employee of the business.
+
+The "Update Business Template" message template on each site uses this token.
 
 The extension is licensed under [AGPL-3.0](LICENSE.txt).
 
 ## Requirements
 
 * PHP v7.4+
-* CiviCRM (*FIXME: Version number*)
+* CiviCRM 5.78+
 
 ## Installation (Web UI)
 

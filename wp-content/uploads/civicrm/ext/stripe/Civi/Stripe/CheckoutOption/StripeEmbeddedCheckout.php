@@ -153,7 +153,7 @@ class StripeEmbeddedCheckout extends StripeCheckoutOptionBase {
   /**
    * Wrapper for createCheckoutSession with params needed for Embedded Checkout
    */
-  protected function createEmbeddedCheckoutSession(string $returnUrl, bool $testMode, int $contributionId, ?string $recurIntervalUnit = NULL, int $recurIntervalCount = 1): Session {
+  protected function createEmbeddedCheckoutSession(string $returnUrl, bool $testMode, int $contributionId): Session {
     $uiModeParams = [
       'ui_mode' => 'embedded',
       // NOTE: embedded checkout takes a single url, regular takes two
@@ -171,7 +171,7 @@ class StripeEmbeddedCheckout extends StripeCheckoutOptionBase {
       // it would break redirect-based payment methods entirely.
       'redirect_on_completion' => 'if_required',
     ];
-    return $this->createCheckoutSession($uiModeParams, $testMode, $contributionId, $recurIntervalUnit, $recurIntervalCount);
+    return $this->createCheckoutSession($uiModeParams, $testMode, $contributionId);
   }
 
 }

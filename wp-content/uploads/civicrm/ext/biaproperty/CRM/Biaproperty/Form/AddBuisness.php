@@ -98,20 +98,26 @@ class CRM_Biaproperty_Form_AddBuisness extends CRM_Core_Form {
       $defaults = [];
       if ($this->_changeTitle && $this->_bid) {
         $unitBusinesses = UnitBusiness::get(FALSE)
-          ->addSelect('id', 'address.*')
+          ->addSelect('id', 'unit_id', 'address.*')
           ->addJoin('Unit AS unit', 'INNER', ['unit_id', '=', 'unit.id'])
           ->addJoin('Address AS address', 'INNER', ['unit.address_id', '=', 'address.id'])
           ->addWhere('business_id', '=', $this->_bid)
           ->execute();
+        $options = [];
         $defaultID = NULL;
         foreach ($unitBusinesses as $unitBusiness) {
-          $defaultID = ($this->_uid && $unitBusiness['unit_id'] == $this->_uid) ? $unitBusiness['id'] : NULL;
+          if ($this->_uid && $unitBusiness['unit_id'] == $this->_uid) {
+            $defaultID = $unitBusiness['id'];
+          }
           $options[$unitBusiness['id']] = !empty($unitBusiness['address.street_unit']) ? $unitBusiness['address.street_unit'] . ' - ' . $unitBusiness['address.street_address'] : $unitBusiness['address.street_address'];
         }
-        $defaultID = $defaultID ?: key($options);
-        $defaults['unit_business_id'] = $defaultID;
-        $this->add('select', 'unit_business_id', E::ts('Previous Unit #'), $options, TRUE, ['class' => 'crm-select2', 'multiple' => TRUE]);
-        $elementNames = array_merge(['unit_business_id'], $elementNames);
+        // A business with no unit yet has nothing to move from: leave out the
+        // Previous Unit field and postProcess links it to the chosen unit.
+        if ($options) {
+          $defaults['unit_business_id'] = $defaultID ?: key($options);
+          $this->add('select', 'unit_business_id', E::ts('Previous Unit #'), $options, TRUE, ['class' => 'crm-select2', 'multiple' => TRUE]);
+          $elementNames = array_merge(['unit_business_id'], $elementNames);
+        }
       }
       $options = $units = [];
       $propertyElement = $this->addEntityRef('property_id',  E::ts('Property'), [

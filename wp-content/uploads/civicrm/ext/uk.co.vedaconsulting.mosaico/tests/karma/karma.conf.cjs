@@ -15,6 +15,7 @@ module.exports = function(config) {
       'node_modules/angular-mocks/angular-mocks.js',
       'tests/karma/bootstrap.js',
       'ang/crmMosaico/Iframe.js',
+      'ang/crmMosaico/Variants.js',
       'tests/karma/**/*Spec.js'
     ],
     browsers: ['ChromeHeadlessNoSandbox'],

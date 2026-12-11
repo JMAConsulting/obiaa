@@ -28,18 +28,34 @@ defined('ABSPATH') or die('No script kiddies please!');
 // Load ACF hooks to fill in form defaults
 require_once 'field-defaults.php';
 
-function redirect_invalid_checksum($template) {
+add_action('template_redirect', 'redirect_invalid_checksum');
+
+/**
+ * The update business form loads and saves the contact (cid) and business
+ * (bid) named in the URL, so only allow it with a valid checksum for the
+ * contact, and only for a business the contact is an active employee of.
+ * The links come from the {update_business.contact_id} token
+ * (businesscontacttoken extension).
+ */
+function redirect_invalid_checksum() {
   if (!is_page('update-business')) return; // Not an update business form so not our problem
-  if (!empty($_GET['cs'])) {
-    $cs = $_GET['cs'];
-  }
-  if (!empty($_GET['cid'])) {
-    $cid = $_GET['cid'];
-  }
-  if (!empty($_GET['cs']) && !empty($_GET['cid'])) {
+  $cid = (int) ($_GET['cid'] ?? 0);
+  $bid = (int) ($_GET['bid'] ?? 0);
+  $cs = (string) ($_GET['cs'] ?? '');
+  if ($cid && $bid && $cs !== '' && civicrm_initialize()) {
     if (CRM_Contact_BAO_Contact_Utils::validChecksum($cid, $cs)) {
-      // Valid request - no redirect
-      return;
+      $isEmployee = Relationship::get(FALSE)
+        ->selectRowCount()
+        ->addWhere('contact_id_a', '=', $cid)
+        ->addWhere('contact_id_b', '=', $bid)
+        ->addWhere('relationship_type_id:name', '=', 'Employee of')
+        ->addWhere('is_active', '=', TRUE)
+        ->execute()
+        ->count();
+      if ($isEmployee) {
+        // Valid request - no redirect
+        return;
+      }
     }
   }
   // Not a valid request so we redirect them to WP home
