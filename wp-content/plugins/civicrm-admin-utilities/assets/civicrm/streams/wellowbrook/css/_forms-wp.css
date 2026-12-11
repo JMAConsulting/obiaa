@@ -29,19 +29,19 @@ Form Elements.
 
 /* Fixed width Inputs. */
 .crm-container input[type="number"].two {
-	width: 4em !important;
+	width: 5em !important;
 }
 
 .crm-container input[type="number"].four {
-	width: 6em !important;
+	width: 7em !important;
 }
 
 .crm-container input[type="number"].six {
-	width: 8em !important;
+	width: 9em !important;
 }
 
 .crm-container input[type="number"].eight {
-	width: 10em !important;
+	width: 11em !important;
 }
 
 
@@ -415,9 +415,15 @@ Select2 Elements.
 }
 
 .crm-container .select2-container .select2-choice,
-.crm-container .select2-container-multi .select2-choices {
+.crm-container .select2-container-multi .select2-choices,
+.crm-container .select2-container-multi .html-adjust .select2-choices,
+.crm-container .select2-container-multi .html-adjust .select2-choices,
+.crm-container .select2-container-multi ul.select2-choices,
+.crm-container .select2-container-multi ol.select2-choices {
 	min-height: var(--crm-wp-btn-height);
 	box-shadow: 0 0 0 transparent;
+	padding: 2px var(--crm-l-small);
+	margin: 0;
 }
 
 :root {

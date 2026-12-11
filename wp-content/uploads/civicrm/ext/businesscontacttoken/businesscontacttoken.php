@@ -12,6 +12,14 @@ use CRM_Businesscontacttoken_ExtensionUtil as E;
  */
 function businesscontacttoken_civicrm_config(&$config): void {
   _businesscontacttoken_civix_civicrm_config($config);
+  // Register the token listeners at runtime rather than in the cached service
+  // container, so they work as soon as the extension is enabled.
+  if (isset(Civi::$statics[__FUNCTION__])) {
+    return;
+  }
+  Civi::$statics[__FUNCTION__] = TRUE;
+  Civi::dispatcher()->addListener('civi.token.list', 'businesscontacttoken_register_token');
+  Civi::dispatcher()->addListener('civi.token.eval', 'businesscontacttoken_evaluate_token');
 }
 
 /**
@@ -32,33 +40,26 @@ function businesscontacttoken_civicrm_enable(): void {
   _businesscontacttoken_civix_civicrm_enable();
 }
 
-function businesscontacttoken_civicrm_container($container) {
-  $container->addResource(new \Symfony\Component\Config\Resource\FileResource(__FILE__));
-  $container->findDefinition('dispatcher')->addMethodCall('addListener', ['civi.token.eval', 'businesscontacttoken_evaluate_token']);
-  $container->findDefinition('dispatcher')->addMethodCall('addListener', ['civi.token.list', 'businesscontacttoken_register_token']);
-}
-
 function businesscontacttoken_register_token(\Civi\Token\Event\TokenRegisterEvent $e) {
   $context = $e->getTokenProcessor()->context;
-  if (key_exists('schema', $context) && in_array('contactId', $context['schema'])) {
+  if (in_array('contactId', $context['schema'] ?? [])) {
     $e->entity(CRM_Businesscontacttoken_Token::TOKEN)
       ->register('contact_id', E::ts('Update Business Links'));
   }
 }
 
 function businesscontacttoken_evaluate_token(\Civi\Token\Event\TokenValueEvent $e) {
-  $context = $e->getTokenProcessor()->context;
+  // Skip the per-recipient lookups unless the message uses the token.
+  $messageTokens = $e->getTokenProcessor()->getMessageTokens();
+  if (!in_array('contact_id', $messageTokens[CRM_Businesscontacttoken_Token::TOKEN] ?? [])) {
+    return;
+  }
   foreach ($e->getRows() as $row) {
-    if (isset($row->context['contactId'])) {
-      $contactId = $row->context['contactId'];
-      $businessFormLinks = CRM_Businesscontacttoken_Token::businessFormLinks($contactId);
-      $row->format('text/html');
-      $row->tokens(CRM_Businesscontacttoken_Token::TOKEN, 'contact_id', $businessFormLinks);
-    } elseif (key_exists('schema', $context) && in_array('contactId', $context['schema'])) {
-      $contactId = $row->context['schema']['contactId'];
-      $businessFormLinks = CRM_Businesscontacttoken_Token::businessFormLinks($contactId);
-      $row->format('text/html');
-      $row->tokens(CRM_Businesscontacttoken_Token::TOKEN, 'contact_id', $businessFormLinks);
+    $contactId = $row->context['contactId'] ?? NULL;
+    if (empty($contactId)) {
+      continue;
     }
+    $row->format('text/html');
+    $row->tokens(CRM_Businesscontacttoken_Token::TOKEN, 'contact_id', CRM_Businesscontacttoken_Token::businessFormLinks((int) $contactId));
   }
 }

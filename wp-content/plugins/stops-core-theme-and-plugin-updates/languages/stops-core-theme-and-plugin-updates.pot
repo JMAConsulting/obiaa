@@ -8,7 +8,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: Team Updraft <mail@example.com>\n"
 "Last-Translator: Team Updraft <mail@example.com>\n"
-"POT-Creation-Date: 2026-11-10 14:53+0000\n"
+"POT-Creation-Date: 2026-12-07 14:46+0000\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/stops-core-theme-and-plugin-updates\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
@@ -21,12 +21,12 @@ msgstr ""
 msgid "Easy Updates Manager (Free) has been de-activated, because Easy Updates Manager Premium is active."
 msgstr ""
 
-#: src/main.php:831, src/includes/MPSUM_Admin.php:615, src/includes/MPSUM_Admin.php:754, src/includes/MPSUM_Send_Email_Notifications.php:160, src/templates/notices/dashboard-constant-warning.php:19, src/templates/notices/thanks-for-using-main-dash.php:21
+#: src/main.php:831, src/includes/MPSUM_Admin.php:615, src/includes/MPSUM_Admin.php:754, src/includes/MPSUM_Send_Email_Notifications.php:160, src/templates/notices/dashboard-constant-warning.php:19, src/templates/notices/thanks-for-using-main-dash.php:28
 msgid "Easy Updates Manager"
 msgstr ""
 
 #. translators: %s: Label Name
-#: src/main.php:835, src/main.php:899, src/main.php:902, src/main.php:860, src/main.php:872, src/main.php:843
+#: src/main.php:835, src/main.php:899, src/main.php:903, src/main.php:860, src/main.php:872, src/main.php:843
 msgid "Managed by %s."
 msgstr ""
 
@@ -43,25 +43,25 @@ msgstr ""
 msgid "on"
 msgstr ""
 
-#: src/main.php:1041
+#: src/main.php:1042
 msgid "Error:"
 msgstr ""
 
-#: src/main.php:1041
+#: src/main.php:1042
 msgid "template not found"
 msgstr ""
 
-#: src/main.php:1114
+#: src/main.php:1115
 msgid "Higher PHP version required"
 msgstr ""
 
 #. translators: 1: Easy Updates Manager, 2: PHP, 3: Require PHP version, 4: Current PHP version.
 #. translators: 1: Easy Updates Manager, 2: WordPress, 3: Require WordPress version, 4: Current WordPress version.
-#: src/main.php:1116, src/main.php:1129
+#: src/main.php:1117, src/main.php:1130
 msgid "The %1$s plugin requires %2$s version %3$s or higher - your current version is only %4$s."
 msgstr ""
 
-#: src/main.php:1127
+#: src/main.php:1128
 msgid "Higher WordPress version required"
 msgstr ""
 
@@ -869,11 +869,11 @@ msgstr ""
 msgid "Controls what is sent to the WordPress.org API; stop sending unnecessary/personal/analytics data."
 msgstr ""
 
-#: src/includes/MPSUM_Admin_Advanced_Preview.php:56, src/templates/advanced-premium.php:39
+#: src/includes/MPSUM_Admin_Advanced_Preview.php:56, src/templates/advanced-premium.php:53
 msgid "Webhook"
 msgstr ""
 
-#: src/includes/MPSUM_Admin_Advanced_Preview.php:57, src/templates/advanced-premium.php:39
+#: src/includes/MPSUM_Admin_Advanced_Preview.php:57, src/templates/advanced-premium.php:53
 msgid "Integrates with third-party services to allow automatic updates to be triggered via cron or tools like Zapier."
 msgstr ""
 
@@ -905,7 +905,7 @@ msgstr ""
 msgid "Export / import settings"
 msgstr ""
 
-#: src/includes/MPSUM_Admin_Advanced_Preview.php:77, src/templates/advanced-premium.php:35
+#: src/includes/MPSUM_Admin_Advanced_Preview.php:77, src/templates/advanced-premium.php:49
 msgid "Export your settings from one site to another for quicker setup."
 msgstr ""
 
@@ -917,7 +917,7 @@ msgstr ""
 msgid "Runs a check and alerts you about plugins that have been removed from the WordPress directory."
 msgstr ""
 
-#: src/includes/MPSUM_Admin_Advanced_Preview.php:86, src/templates/advanced-premium.php:37
+#: src/includes/MPSUM_Admin_Advanced_Preview.php:86, src/templates/advanced-premium.php:51
 msgid "White-label"
 msgstr ""
 
@@ -1442,7 +1442,7 @@ msgstr ""
 msgid "If left blank, the last 1000 log entries will be exported."
 msgstr ""
 
-#: src/includes/MPSUM_Logs_List_Table.php:452, src/templates/advanced-premium.php:40
+#: src/includes/MPSUM_Logs_List_Table.php:452, src/templates/advanced-premium.php:54
 msgid "Export logs"
 msgstr ""
 
@@ -1934,59 +1934,61 @@ msgstr ""
 msgid "Automatic backups"
 msgstr ""
 
-#: src/templates/advanced-premium.php:32
+#. translators: %s: UpdraftPlus link
+#: src/templates/advanced-premium.php:36
 msgid "Takes a backup before your website is updated via an integration with %s"
 msgstr ""
 
-#: src/templates/advanced-premium.php:33
+#. translators: %s: UpdraftCentral link
+#: src/templates/advanced-premium.php:44
 msgid "Fully integrates with %s for centralized remote control."
 msgstr ""
 
-#: src/templates/advanced-premium.php:34
+#: src/templates/advanced-premium.php:48
 msgid "Log clearing"
 msgstr ""
 
-#: src/templates/advanced-premium.php:34
+#: src/templates/advanced-premium.php:48
 msgid "Automatically prune your logs via scheduled deletion of older entries."
 msgstr ""
 
-#: src/templates/advanced-premium.php:35
+#: src/templates/advanced-premium.php:49
 msgid "Import/export"
 msgstr ""
 
-#: src/templates/advanced-premium.php:36
+#: src/templates/advanced-premium.php:50
 msgid "E-mail notifications"
 msgstr ""
 
-#: src/templates/advanced-premium.php:36
+#: src/templates/advanced-premium.php:50
 msgid "Send weekly or monthly reports of pending updates."
 msgstr ""
 
-#: src/templates/advanced-premium.php:37
+#: src/templates/advanced-premium.php:51
 msgid "Customize what branding and notices your clients see in the plugin settings."
 msgstr ""
 
-#: src/templates/advanced-premium.php:38
+#: src/templates/advanced-premium.php:52
 msgid "Check plugins"
 msgstr ""
 
-#: src/templates/advanced-premium.php:38
+#: src/templates/advanced-premium.php:52
 msgid "Runs a check for plugins that have been removed from the WordPress directory."
 msgstr ""
 
-#: src/templates/advanced-premium.php:40
+#: src/templates/advanced-premium.php:54
 msgid "Exports logs for your chosen date range for printing or a CSV/JSON for auditing."
 msgstr ""
 
-#: src/templates/advanced-premium.php:42
+#: src/templates/advanced-premium.php:56
 msgid "All with premium support, and more planned!"
 msgstr ""
 
-#: src/templates/advanced-premium.php:42
+#: src/templates/advanced-premium.php:56
 msgid "Go to our store to get it."
 msgstr ""
 
-#: src/templates/advanced-premium.php:45
+#: src/templates/advanced-premium.php:59
 msgid "Get Premium Today!"
 msgstr ""
 
@@ -2176,38 +2178,42 @@ msgstr ""
 msgid "Get UpdraftCentral"
 msgstr ""
 
-#: src/templates/notices/thanks-for-using-main-dash.php:17
+#. translators: %s: Number of months for which the notice will be dismissed.
+#: src/templates/notices/thanks-for-using-main-dash.php:21
 msgid "Dismiss (for %s months)"
 msgstr ""
 
-#: src/templates/notices/thanks-for-using-main-dash.php:19
+#: src/templates/notices/thanks-for-using-main-dash.php:26
 msgid "Thank you for installing Easy Updates Manager."
 msgstr ""
 
-#: src/templates/notices/thanks-for-using-main-dash.php:23
+#: src/templates/notices/thanks-for-using-main-dash.php:30
 msgid "Super-charge and secure your WordPress site with our other top plugins:"
 msgstr ""
 
-#: src/templates/notices/thanks-for-using-main-dash.php:26
+#. translators: %s: UpdraftPlus label/text
+#: src/templates/notices/thanks-for-using-main-dash.php:35
 msgid "%s simplifies backups and restoration."
 msgstr ""
 
-#: src/templates/notices/thanks-for-using-main-dash.php:26
+#: src/templates/notices/thanks-for-using-main-dash.php:35
 msgid "It is the world’s highest ranking and most popular scheduled backup plugin, with over a million currently-active installs."
 msgstr ""
 
-#: src/templates/notices/thanks-for-using-main-dash.php:30
+#. translators: %s: UpdraftCentral label/text
+#: src/templates/notices/thanks-for-using-main-dash.php:42
 msgid "%s is a highly efficient way to manage, optimize, update and backup multiple websites from one place."
 msgstr ""
 
-#: src/templates/notices/thanks-for-using-main-dash.php:34
+#. translators: %s: WP-Optimize label/text
+#: src/templates/notices/thanks-for-using-main-dash.php:49
 msgid "%s makes your site fast and efficient.  It cleans the database, compresses images and caches pages for ultimate speed."
 msgstr ""
 
-#: src/templates/notices/thanks-for-using-main-dash.php:34
+#: src/templates/notices/thanks-for-using-main-dash.php:49
 msgid "WP-Optimize"
 msgstr ""
 
-#: src/templates/notices/thanks-for-using-main-dash.php:38
+#: src/templates/notices/thanks-for-using-main-dash.php:54
 msgid "Premium WooCommerce extensions"
 msgstr ""
