@@ -3,8 +3,8 @@ Contributors: needle, cuny-academic-commons
 Donate link: https://www.paypal.me/interactivist
 Tags: civicrm, admin, utility, styling, menu
 Requires at least: 4.9
-Tested up to: 7.1
-Stable tag: 1.1.2
+Tested up to: 7.2
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -22,6 +22,7 @@ CiviCRM Admin Utilities modifies CiviCRM's behaviour in single site and multisit
 * Fixes the appearance of the WordPress Access Control form where necessary
 * Offers options to prevent various CiviCRM Stylesheets from loading on the front-end
 * Adds a handy CiviCRM Shortcuts menu to the WordPress Admin Bar
+* Offers integrated CiviCRM menu search within the WordPress command palette
 * Allows you to choose which Post Types the CiviCRM shortcode button appears on
 * In WordPress multisite, allows you to hide CiviCRM on sub-sites
 * Allows you to remove "administer CiviCRM" capabilities from sub-site administrators
@@ -76,6 +77,15 @@ Network Administrators can now set site defaults for any further activations of 
 
 
 == Changelog ==
+
+= 1.1.4 =
+
+* Recovery release from corrupted SVN commit
+
+= 1.1.3 =
+
+* Add CiviCRM menu search to the WordPress command palette
+* Misc style fixes for recent versions of CiviCRM
 
 = 1.1.2 =
 

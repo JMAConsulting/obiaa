@@ -1080,6 +1080,9 @@ class CiviCRM_Admin_Utilities_Multisite {
 			$admin_bar_groups = 1;
 		}
 
+		// Include CiviCRM navigation in the native command palette.
+		$command_palette = $this->setting_get( 'command_palette', '0' );
+
 		// Include template file.
 		include CIVICRM_ADMIN_UTILITIES_PATH . 'assets/templates/metaboxes/site-metabox-admin-bar.php';
 
@@ -1636,6 +1639,9 @@ class CiviCRM_Admin_Utilities_Multisite {
 		// Do not hide "Manage Groups" menu item from Shortcuts Menu.
 		$settings['admin_bar_groups'] = '0';
 
+		// Keep command palette integration opt-in.
+		$settings['command_palette'] = '0';
+
 		// Init post types with defaults.
 		$settings['post_types'] = [ 'post', 'page' ];
 
@@ -1810,6 +1816,7 @@ class CiviCRM_Admin_Utilities_Multisite {
 		$fix_soft_delete      = isset( $_POST[ $prefix . 'fix_soft_delete' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'fix_soft_delete' ] ) ) : 0;
 		$admin_bar            = isset( $_POST[ $prefix . 'admin_bar' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'admin_bar' ] ) ) : 0;
 		$admin_bar_groups     = isset( $_POST[ $prefix . 'admin_bar_groups' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'admin_bar_groups' ] ) ) : 0;
+		$command_palette      = isset( $_POST[ $prefix . 'command_palette' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'command_palette' ] ) ) : 0;
 		$fix_api_timezone     = isset( $_POST[ $prefix . 'fix_api_timezone' ] ) ? (int) sanitize_text_field( wp_unslash( $_POST[ $prefix . 'fix_api_timezone' ] ) ) : 0;
 
 		// Retrieve Post Types array.
@@ -1915,6 +1922,9 @@ class CiviCRM_Admin_Utilities_Multisite {
 		} else {
 			$this->setting_set( 'admin_bar_groups', '0' );
 		}
+
+		// Did we ask to enable the command pallette?
+		$this->setting_set( 'command_palette', 1 === $command_palette ? '1' : '0' );
 
 		// Which post types are we enabling the CiviCRM button on?
 		if ( ! empty( $post_types ) ) {

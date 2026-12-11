@@ -3,7 +3,7 @@
         'name' => 'updraftplus/stops-core-theme-and-plugin-updates',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'bad549e474e6f87d0b828549cbe24a9ff14a22da',
+        'reference' => '1525b4811051bbb041fe94a771df0f9d3d2a436e',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -31,7 +31,7 @@
         'updraftplus/stops-core-theme-and-plugin-updates' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'bad549e474e6f87d0b828549cbe24a9ff14a22da',
+            'reference' => '1525b4811051bbb041fe94a771df0f9d3d2a436e',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
