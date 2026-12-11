@@ -592,6 +592,18 @@ function obiaa_describe_business_changes(array $before, array $after, array $sub
     }
   }
 
+  foreach ($submittedUnits as $submittedUnit) {
+    if (empty($submittedUnit['unit_id'])) {
+      $address = implode(', ', array_filter([
+        $submittedUnit['unitsuite'] ? 'Unit ' . $submittedUnit['unitsuite'] : '',
+        $submittedUnit['street_address'],
+        $submittedUnit['city'],
+        $submittedUnit['postal_code'],
+      ]));
+      $lines[] = "- New address added on the form: $address (not saved - please add it in CiviCRM if it is correct)";
+    }
+  }
+
   $text = "Please check these changes:\n\n";
   if ($unitNumberRemoved) {
     $text = "*** A unit/suite number was removed or changed. Please check that this is correct. ***\n\n" . $text;
@@ -818,7 +830,7 @@ function add_business_form_handler_save_post($form, $action) {
         ->addWhere('id', 'NOT IN', $submittedUnitBusiness)
         ->execute();
     } else if (!empty($unitsToUpdate)) {
-      updateUnits($unitsToUpdate);
+      updateUnits($unitsToUpdate, (int) $contact['id']);
     }
 
     // Now Look for Business Contact / create business contact.
@@ -1245,8 +1257,21 @@ function createPropertiesAndUnits(array $properties, $optionGroups, $contact): a
 }
 
 // NOTE: this does **not** allow users to create new units!!
-function updateUnits($unitsToUpdate) {
+function updateUnits($unitsToUpdate, int $businessId) {
+  // unit_id comes from a hidden field the business could edit, so only update
+  // units that are linked to this business.
+  $businessUnitIds = array_map('intval', UnitBusiness::get(FALSE)
+    ->addSelect('unit_id')
+    ->addWhere('business_id', '=', $businessId)
+    ->execute()
+    ->column('unit_id'));
   foreach ($unitsToUpdate as $unit) {
+    if (!in_array((int) $unit['unit_id'], $businessUnitIds, TRUE)) {
+      // A new row added on the form (no unit_id) or a unit of another business.
+      // The BIA email lists new rows so staff can add them in CiviCRM.
+      \Civi::log()->warning('Update Business form: skipped address that is not one of the business\'s units', ['business_id' => $businessId, 'unit' => $unit]);
+      continue;
+    }
     $streetUnit = $unit['unitsuite'];
     $addressQuery = Address::get(FALSE)
       ->addSelect('id')
@@ -1270,10 +1295,9 @@ function updateUnits($unitsToUpdate) {
     }
     \Civi::log()->debug('Address', [$address]);
     \Civi::log()->debug('Unit', [$unit]);
+    // Size and price are not on the Update Business form, so leave them alone.
     Unit::update(FALSE)
       ->addWhere('id', '=', $unit['unit_id'])
-      ->addValue('unit_size', $unit['unit_size'])
-      ->addValue('unit_price', $unit['unit_price'])
       ->addValue('unit_location', $unit['unit_location'])
       // ->addValue('unit_status', 1) // occupied
       ->addValue('address_id', $address['id'])

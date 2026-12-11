@@ -123,6 +123,16 @@ add_filter('acf/load_value/name=property_&_unit_details', function ($value, $pos
   return $value;
 }, 20, 3);
 
+// The hidden unit_id field was limited to administrators, so businesses (who
+// use the form through a checksum link, not logged in) never sent it and their
+// unit addresses were never updated. updateUnits() checks the unit belongs to
+// the business. Done here rather than in the field group because the group is
+// stored in each site's database.
+add_filter('acf/load_field/key=field_68a4a6700ed45', function ($field) {
+  $field['acfe_permissions'] = [];
+  return $field;
+});
+
 add_filter('acf/load_value/name=business_address', function ($value, $postId, $field) {
   if (empty($_GET['bid'])) return $value;
   $units = \Civi\Api4\Unit::get(false)

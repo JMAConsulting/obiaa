@@ -1159,9 +1159,7 @@
                                             "class": "",
                                             "id": ""
                                         },
-                                        "acfe_permissions": [
-                                            "administrator"
-                                        ],
+                                        "acfe_permissions": "",
                                         "default_value": "",
                                         "acfe_settings": "",
                                         "acfe_validate": "",
