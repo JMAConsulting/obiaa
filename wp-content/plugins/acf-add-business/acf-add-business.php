@@ -458,7 +458,39 @@ function obiaa_fill_email_placeholders(string $content): string {
     '[organization_name]' => $params['organization_name'] ?? '',
     '[bia_name]' => (CRM_Core_BAO_Domain::getNameAndEmail(TRUE)[0] ?? '') ?: get_bloginfo('name'),
   ];
-  return strtr($content, array_map('esc_html', $values));
+  $content = strtr($content, array_map('esc_html', $values));
+  return str_replace('[summary]', obiaa_update_business_summary($params, $GLOBALS['obiaa_update_business_units'] ?? []), $content);
+}
+
+/**
+ * A short HTML summary of the submitted business details, contact and
+ * addresses, for the BIA email. Replaces ACFE's {fields}, which lists every
+ * field on the form.
+ */
+function obiaa_update_business_summary(array $params, array $units): string {
+  $rows = [
+    'Business' => $params['organization_name'] ?? '',
+    'Business email' => $params['email'] ?? '',
+    'Business phone' => $params['phone'] ?? '',
+    'Website' => $params['website'] ?? '',
+    'Contact' => trim(($params['first_name'] ?? '') . ' ' . ($params['last_name'] ?? '')),
+    'Position' => $params['contact_position'] ?? '',
+    'Contact email' => $params['contact_email'] ?? '',
+    'Contact phone' => $params['contact_phone'] ?? '',
+  ];
+  foreach ($units as $i => $unit) {
+    $rows['Address' . (count($units) > 1 ? ' ' . ($i + 1) : '')] = implode(', ', array_filter([
+      $unit['unitsuite'] ? 'Unit ' . $unit['unitsuite'] : '',
+      $unit['street_address'],
+      $unit['city'],
+      $unit['postal_code'],
+    ]));
+  }
+  $html = '';
+  foreach (array_filter($rows, 'strlen') as $label => $value) {
+    $html .= '<strong>' . esc_html($label) . ':</strong> ' . esc_html($value) . '<br>';
+  }
+  return $html;
 }
 
 /**
@@ -770,6 +802,7 @@ function add_business_form_handler_save_post($form, $action) {
     }
 
     $businessId = isset($_GET['bid']) ? $_GET['bid'] : null;
+    $GLOBALS['obiaa_update_business_units'] = $unitsToUpdate;
     // Record the business as it was, so the BIA email can say what changed.
     $beforeSnapshot = (!empty($businessId) && !empty($unitsToUpdate)) ? obiaa_business_snapshot((int) $businessId) : NULL;
     if (empty($businessId)) {

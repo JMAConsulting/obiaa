@@ -70,7 +70,7 @@ acfe_register_form(array(
 
 Summary:
 
-{fields}',
+[summary]',
                 'html' => false,
                 'shortcode' => false,
             ),
