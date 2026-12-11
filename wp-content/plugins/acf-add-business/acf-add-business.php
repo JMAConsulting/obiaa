@@ -436,11 +436,29 @@ add_filter('acfe/form/submit_email_args/action=send-thank-you-email', 'add_busin
  */
 function obiaa_bia_staff_email(): string {
   $staff = Contact::get(FALSE)
-    ->addSelect('email_primary')
+    ->addSelect('email_primary.email')
     ->addWhere('contact_sub_type', '=', 'OBIAA_Staff')
     ->addWhere('Staff_Information.Primary_Staff_Member_', '=', TRUE)
     ->execute()->first();
-  return ($staff['email_primary'] ?? '') ?: get_bloginfo('admin_email');
+  return ($staff['email_primary.email'] ?? '') ?: get_bloginfo('admin_email');
+}
+
+/**
+ * Fill the [first_name], [last_name], [organization_name] and [bia_name]
+ * placeholders in an email body. The values come from the submitted form, as
+ * read by add_business_form_handler_save_post(), because the fields sit inside
+ * ACF groups where get_field() and ACFE's {field:...} tags do not find them.
+ * ACFE sends these emails as HTML, so the values are escaped.
+ */
+function obiaa_fill_email_placeholders(string $content): string {
+  $params = $GLOBALS['obiaa_update_business_params'] ?? [];
+  $values = [
+    '[first_name]' => $params['first_name'] ?? '',
+    '[last_name]' => $params['last_name'] ?? '',
+    '[organization_name]' => $params['organization_name'] ?? '',
+    '[bia_name]' => (CRM_Core_BAO_Domain::getNameAndEmail(TRUE)[0] ?? '') ?: get_bloginfo('name'),
+  ];
+  return strtr($content, array_map('esc_html', $values));
 }
 
 /**
@@ -451,12 +469,13 @@ function obiaa_bia_staff_email(): string {
  */
 function add_business_email_argument($args, $form, $action) {
   $args['to'] = obiaa_bia_staff_email();
+  $args['content'] = obiaa_fill_email_placeholders($args['content']);
   $changes = $GLOBALS['obiaa_update_business_changes'] ?? NULL;
   if ($changes) {
     if ($changes['unit_number_removed']) {
       $args['subject'] = 'PLEASE CHECK: unit/suite number removed - ' . $args['subject'];
     }
-    $args['content'] = $changes['text'] . "\n\n" . $args['content'];
+    $args['content'] = '<p>' . make_clickable(nl2br(esc_html($changes['text']))) . '</p>' . $args['content'];
   }
   return $args;
 }
@@ -465,13 +484,13 @@ function add_business_email_argument($args, $form, $action) {
  * Thank the business for updating its details. Replies go to the BIA.
  */
 function add_business_thank_you_email_argument($args, $form, $action) {
-  $toEmail = get_field('contact_email') ?: get_field('email');
+  $params = $GLOBALS['obiaa_update_business_params'] ?? [];
+  $toEmail = ($params['contact_email'] ?? '') ?: ($params['email'] ?? '');
   if (empty($toEmail)) {
     return FALSE; // No one to thank - skip sending.
   }
   $args['to'] = $toEmail;
-  $biaName = (CRM_Core_BAO_Domain::getNameAndEmail(TRUE)[0] ?? '') ?: get_bloginfo('name');
-  $args['content'] = str_replace('[bia_name]', $biaName, $args['content']);
+  $args['content'] = obiaa_fill_email_placeholders($args['content']);
   $args['headers'][] = 'Reply-To: ' . obiaa_bia_staff_email();
   return $args;
 }
@@ -658,6 +677,8 @@ function add_business_form_handler_save_post($form, $action) {
       $params['opt_out_of_public_listings'] = 'No';
     }
     $params['opt_in_to_receive_communication'] = (bool) $params['opt_in_to_receive_communication'];
+    // For the email actions that run after this one (see obiaa_fill_email_placeholders()).
+    $GLOBALS['obiaa_update_business_params'] = $params;
     if ($_POST['_acf_post_id'] == 443) { // Only applicable for Add business form
       $allPropertyAndUnitDetails = array_find_key_recursive($form_data, get_acf_key('property_&_unit_details'));
     }

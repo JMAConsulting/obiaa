@@ -66,7 +66,7 @@ acfe_register_form(array(
                 'cc' => '',
                 'bcc' => '',
                 'subject' => 'Updated Business Details',
-                'content' => '{field:first_name} {field:last_name} has updated details for {field:organization_name}
+                'content' => '[first_name] [last_name] has updated details for [organization_name]
 
 Summary:
 
@@ -86,9 +86,9 @@ Summary:
                 'cc' => '',
                 'bcc' => '',
                 'subject' => 'Thank you for updating your business details',
-                'content' => 'Hi {field:first_name},
+                'content' => 'Hi [first_name],
 
-Thank you for taking the time to update the details for {field:organization_name}. Our team will review the changes and will be in touch if we have any questions.
+Thank you for taking the time to update the details for [organization_name]. Our team will review the changes and will be in touch if we have any questions.
 
 Regards,
 [bia_name]',
