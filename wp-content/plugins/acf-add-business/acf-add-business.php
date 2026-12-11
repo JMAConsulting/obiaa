@@ -428,20 +428,161 @@ function validate_property_present($valid, $value, $field, $input) {
 
 add_action('acfe/form/submit/update-contact-detail', 'add_business_form_handler_save_post', 10, 2);
 add_filter('acfe/form/submit_email_args/action=send-bia-email', 'add_business_email_argument', 10, 3);
+add_filter('acfe/form/submit_email_args/action=send-thank-you-email', 'add_business_thank_you_email_argument', 10, 3);
+
+/**
+ * Email address of the BIA's primary staff member, falling back to the site
+ * admin email.
+ */
+function obiaa_bia_staff_email(): string {
+  $staff = Contact::get(FALSE)
+    ->addSelect('email_primary')
+    ->addWhere('contact_sub_type', '=', 'OBIAA_Staff')
+    ->addWhere('Staff_Information.Primary_Staff_Member_', '=', TRUE)
+    ->execute()->first();
+  return ($staff['email_primary'] ?? '') ?: get_bloginfo('admin_email');
+}
+
+/**
+ * Notify the BIA that a business updated its details, so staff can check the
+ * changes (e.g. a unit/suite number being removed). The summary of what
+ * changed is worked out by add_business_form_handler_save_post(), which runs
+ * before this action.
+ */
 function add_business_email_argument($args, $form, $action) {
-  $toEmail = get_field('contact_email');
-  if ( empty( $toEmail ) ) {
-    $toEmail = \Civi\Api4\Contact::get(FALSE)
-      ->addSelect('email_primary')
-      ->addWhere('contact_sub_type', '=', 'OBIAA_Staff')
-      ->addWhere('Staff_Information.Primary_Staff_Member_', '=', TRUE)
-      ->execute()->first()['email_primary'];
+  $args['to'] = obiaa_bia_staff_email();
+  $changes = $GLOBALS['obiaa_update_business_changes'] ?? NULL;
+  if ($changes) {
+    if ($changes['unit_number_removed']) {
+      $args['subject'] = 'PLEASE CHECK: unit/suite number removed - ' . $args['subject'];
+    }
+    $args['content'] = $changes['text'] . "\n\n" . $args['content'];
   }
-  if ( empty( $toEmail ) ) {
-    $toEmail = get_bloginfo( 'admin_email' );
+  return $args;
+}
+
+/**
+ * Thank the business for updating its details. Replies go to the BIA.
+ */
+function add_business_thank_you_email_argument($args, $form, $action) {
+  $toEmail = get_field('contact_email') ?: get_field('email');
+  if (empty($toEmail)) {
+    return FALSE; // No one to thank - skip sending.
   }
   $args['to'] = $toEmail;
+  $biaName = (CRM_Core_BAO_Domain::getNameAndEmail(TRUE)[0] ?? '') ?: get_bloginfo('name');
+  $args['content'] = str_replace('[bia_name]', $biaName, $args['content']);
+  $args['headers'][] = 'Reply-To: ' . obiaa_bia_staff_email();
   return $args;
+}
+
+/**
+ * The details of a business that the BIA wants to check after an update.
+ */
+function obiaa_business_snapshot(int $businessId): array {
+  $snapshot = [
+    'Business name' => Contact::get(FALSE)
+      ->addSelect('organization_name')
+      ->addWhere('id', '=', $businessId)
+      ->execute()->first()['organization_name'] ?? '',
+    'Business email' => Email::get(FALSE)
+      ->addSelect('email')
+      ->addWhere('contact_id', '=', $businessId)
+      ->addWhere('location_type_id:label', '=', 'Work')
+      ->execute()->first()['email'] ?? '',
+    'Business phone' => Phone::get(FALSE)
+      ->addSelect('phone')
+      ->addWhere('contact_id', '=', $businessId)
+      ->addWhere('phone_type_id:label', '=', 'Phone (landline)')
+      ->addWhere('location_type_id:label', '=', 'Work')
+      ->execute()->first()['phone'] ?? '',
+    'Website' => Website::get(FALSE)
+      ->addSelect('url')
+      ->addWhere('contact_id', '=', $businessId)
+      ->addWhere('website_type_id:label', '=', 'Work')
+      ->execute()->first()['url'] ?? '',
+    'units' => [],
+  ];
+  $unitBusinesses = UnitBusiness::get(FALSE)
+    ->addSelect(
+      'unit_id',
+      'unit_id.unit_location',
+      'unit_id.address_id.street_unit',
+      'unit_id.address_id.street_address',
+      'unit_id.address_id.city',
+      'unit_id.address_id.postal_code'
+    )
+    ->addWhere('business_id', '=', $businessId)
+    ->execute();
+  foreach ($unitBusinesses as $unitBusiness) {
+    $snapshot['units'][$unitBusiness['unit_id']] = [
+      'street_unit' => (string) ($unitBusiness['unit_id.address_id.street_unit'] ?? ''),
+      'address' => implode(', ', array_filter([
+        $unitBusiness['unit_id.address_id.street_unit'] ? 'Unit ' . $unitBusiness['unit_id.address_id.street_unit'] : '',
+        $unitBusiness['unit_id.address_id.street_address'],
+        $unitBusiness['unit_id.address_id.city'],
+        $unitBusiness['unit_id.address_id.postal_code'],
+      ])),
+      'location' => (string) ($unitBusiness['unit_id.unit_location'] ?? ''),
+    ];
+  }
+  return $snapshot;
+}
+
+/**
+ * Describe the differences between two business snapshots for the BIA email.
+ *
+ * @param array $before obiaa_business_snapshot() before the form saved
+ * @param array $after obiaa_business_snapshot() after the form saved
+ * @param array $submittedUnits the units submitted on the form (each with a unit_id)
+ * @param int $businessId
+ * @return array{text: string, unit_number_removed: bool}
+ */
+function obiaa_describe_business_changes(array $before, array $after, array $submittedUnits, int $businessId): array {
+  $lines = [];
+  $unitNumberRemoved = FALSE;
+  $show = fn($value) => $value === '' ? '(blank)' : $value;
+
+  foreach ($before as $label => $value) {
+    if ($label !== 'units' && $value !== $after[$label]) {
+      $lines[] = "- $label: {$show($value)} -> {$show($after[$label])}";
+    }
+  }
+
+  $submittedUnitIds = array_map('intval', array_column($submittedUnits, 'unit_id'));
+  foreach ($before['units'] as $unitId => $oldUnit) {
+    $newUnit = $after['units'][$unitId] ?? NULL;
+    if (!in_array((int) $unitId, $submittedUnitIds, TRUE)) {
+      $lines[] = "- Address {$oldUnit['address']} was removed from the form (the business is still linked to this unit in CiviCRM)";
+      continue;
+    }
+    if (!$newUnit) {
+      continue;
+    }
+    if ($oldUnit['street_unit'] !== '' && $oldUnit['street_unit'] !== $newUnit['street_unit']) {
+      $unitNumberRemoved = TRUE;
+      $lines[] = $newUnit['street_unit'] === ''
+        ? "- UNIT/SUITE NUMBER REMOVED: {$oldUnit['address']} -> {$newUnit['address']}"
+        : "- UNIT/SUITE NUMBER CHANGED: {$oldUnit['address']} -> {$newUnit['address']}";
+    }
+    elseif ($oldUnit['address'] !== $newUnit['address']) {
+      $lines[] = "- Address: {$oldUnit['address']} -> {$newUnit['address']}";
+    }
+    if ($oldUnit['location'] !== $newUnit['location']) {
+      $lines[] = "- Unit location ({$newUnit['address']}): {$show($oldUnit['location'])} -> {$show($newUnit['location'])}";
+    }
+  }
+
+  $text = "Please check these changes:\n\n";
+  if ($unitNumberRemoved) {
+    $text = "*** A unit/suite number was removed or changed. Please check that this is correct. ***\n\n" . $text;
+  }
+  $text .= $lines
+    ? implode("\n", $lines)
+    : '- No changes to the business name, email, phone, website or addresses.';
+  $text .= "\n\nView the business in CiviCRM: " . CRM_Utils_System::url('civicrm/contact/view', "reset=1&cid=$businessId", TRUE, NULL, FALSE);
+
+  return ['text' => $text, 'unit_number_removed' => $unitNumberRemoved];
 }
 
 function add_business_form_handler_save_post($form, $action) {
@@ -596,6 +737,8 @@ function add_business_form_handler_save_post($form, $action) {
     }
 
     $businessId = isset($_GET['bid']) ? $_GET['bid'] : null;
+    // Record the business as it was, so the BIA email can say what changed.
+    $beforeSnapshot = (!empty($businessId) && !empty($unitsToUpdate)) ? obiaa_business_snapshot((int) $businessId) : NULL;
     if (empty($businessId)) {
       $dedupeParams = [
         'contact_sub_type' => 'Members_Businesses_',
@@ -878,6 +1021,15 @@ function add_business_form_handler_save_post($form, $action) {
       ->addValue('Business_Category.Opt_in_to_receive_communication_', $params['opt_in_to_receive_communication'])
       ->addWhere('id', '=', $contact['id'])
       ->execute();
+
+    if ($beforeSnapshot) {
+      $GLOBALS['obiaa_update_business_changes'] = obiaa_describe_business_changes(
+        $beforeSnapshot,
+        obiaa_business_snapshot((int) $contact['id']),
+        $unitsToUpdate,
+        (int) $contact['id']
+      );
+    }
 }
 
 /**

@@ -76,6 +76,27 @@ Summary:
             ),
             'attachments' => array(),
         ),
+        array(
+            'action' => 'email',
+            'name' => 'send-thank-you-email',
+            'email' => array(
+                'from' => '',
+                'to' => '', // set by add_business_thank_you_email_argument()
+                'reply_to' => '',
+                'cc' => '',
+                'bcc' => '',
+                'subject' => 'Thank you for updating your business details',
+                'content' => 'Hi {field:first_name},
+
+Thank you for taking the time to update the details for {field:organization_name}. Our team will review the changes and will be in touch if we have any questions.
+
+Regards,
+[bia_name]',
+                'html' => false,
+                'shortcode' => false,
+            ),
+            'attachments' => array(),
+        ),
     ),
     'render' => '',
 ));
